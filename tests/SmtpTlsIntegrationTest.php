@@ -53,7 +53,7 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->startServer(self::$directory.'/config.php');
     }
 
-    private function startServer(string $configuration): void
+    private function startServer(string $configuration, string $scheme = 'tcp'): void
     {
         $this->process = proc_open([
             PHP_BINARY, __DIR__.'/fixtures/listen.php', dirname(__DIR__).'/vendor/autoload.php', $configuration,
@@ -63,7 +63,7 @@ class SmtpTlsIntegrationTest extends TestCase
         $write = $except = [];
         $this->assertSame(1, stream_select($read, $write, $except, 5), 'SMTP listener did not start.');
         $line = fgets($this->pipes[1]);
-        $this->assertStringStartsWith('SMTP listening on tcp://127.0.0.1:', $line);
+        $this->assertStringStartsWith('SMTP listening on '.$scheme.'://127.0.0.1:', $line);
         $this->address = trim(substr($line, strlen('SMTP listening on ')));
     }
 
@@ -96,7 +96,7 @@ class SmtpTlsIntegrationTest extends TestCase
         $path = self::$directory.'/custom-config.php';
         file_put_contents($path, '<?php $base = require '.var_export(self::$directory.'/config.php', true).'; '
             .'return new \\Cosmira\\Connect\\Configuration(...array_replace(get_object_vars($base), '.var_export($settings, true).'));');
-        $this->startServer($path);
+        $this->startServer($path, ($settings['implicitTls'] ?? false) ? 'tls' : 'tcp');
     }
 
     private function connect()
@@ -491,6 +491,29 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertStringContainsString('SMTP authentication callback failed.', $log);
         $this->assertStringNotContainsString('do-not-log-this', $log);
         $this->assertStringNotContainsString('Stack trace', $log);
+    }
+
+    public function test_implicit_tls_authenticates_from_the_first_command_and_hides_starttls(): void
+    {
+        $this->restartServer(['implicitTls' => true]);
+        $client = $this->connect();
+        $this->assertSame($this->ehloReply(true), $this->command($client, 'EHLO implicit.example'));
+        $this->assertSame('503 5.5.1 STARTTLS not permitted in the current state', $this->command($client, 'STARTTLS'));
+        $this->assertSame('530 5.7.0 Authentication required', $this->command($client, 'MAIL FROM:<>'));
+        $this->authenticate($client);
+        $this->assertSame('250 2.1.0 Ok', $this->command($client, 'MAIL FROM:<>'));
+        $this->assertSame('250 2.1.5 Ok', $this->command($client, 'RCPT TO:<recipient@example.com>'));
+        $this->assertStringStartsWith('354 3.0.0 ', $this->command($client, 'DATA'));
+        $wire = "Subject: Implicit TLS\r\n\r\nbody\r\n.\r\n";
+        $this->assertSame(strlen($wire), fwrite($client, $wire));
+        $this->assertSame('250 2.0.0 Message received', $this->reply($client));
+        $record = json_decode(trim(file_get_contents(self::$directory.'/messages.jsonl')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('user@example.com', $record['identity']);
+        $stored = base64_decode($record['content'], true);
+        $this->assertStringStartsWith("Received: from implicit.example ([127.0.0.1])\r\n\tby localhost with ESMTPSA; ", $stored);
+        $this->assertSame('221 2.0.0 Bye', $this->command($client, 'QUIT'));
+        $this->assertSame('', fread($client, 1));
+        $this->assertTrue(feof($client));
     }
 
     public function test_connection_limit_rejects_excess_clients_and_recovers_after_close(): void

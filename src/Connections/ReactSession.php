@@ -18,8 +18,13 @@ class ReactSession implements Session
     private ?TimerInterface $closeTimer = null;
     private bool $upgradingTls = false;
 
-    public function __construct(protected ConnectionInterface $connection, private ?Tls $tls = null, private int $closeTimeout = 5, private int $tlsHandshakeTimeout = 30)
-    {
+    public function __construct(
+        protected ConnectionInterface $connection,
+        private ?Tls $tls = null,
+        private int $closeTimeout = 5,
+        private int $tlsHandshakeTimeout = 30,
+        private ?string $peerAddress = null,
+    ) {
         $connection->on('drain', function () {
             $this->waitingForDrain = false;
 
@@ -51,10 +56,27 @@ class ReactSession implements Session
 
     public function getPeerAddress(): ?string
     {
-        $host = parse_url($this->connection->getRemoteAddress() ?? '', PHP_URL_HOST);
+        return $this->peerAddress ?? self::peerAddress($this->connection);
+    }
+
+    public static function peerAddress(ConnectionInterface $connection): ?string
+    {
+        $host = parse_url($connection->getRemoteAddress() ?? '', PHP_URL_HOST);
         $address = is_string($host) ? trim($host, '[]') : '';
 
-        return filter_var($address, FILTER_VALIDATE_IP) ? $address : null;
+        if (! filter_var($address, FILTER_VALIDATE_IP)) {
+            return null;
+        }
+
+        if (str_starts_with(strtolower($address), '::ffff:')) {
+            $ipv4 = substr($address, 7);
+
+            if (filter_var($ipv4, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+                return $ipv4;
+            }
+        }
+
+        return $address;
     }
 
     public function canStartTls(): bool

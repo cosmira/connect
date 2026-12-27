@@ -16,6 +16,7 @@ final readonly class Configuration
      * @param callable(IncomingMessage): void      $onMessage
      * @param null|callable(string, Session): bool $acceptRecipient
      * @param null|callable(string, string): bool  $authenticate
+     * @param list<string>                         $trustedProxies
      */
     public function __construct(
         callable $onMessage,
@@ -37,6 +38,8 @@ final readonly class Configuration
         public int $maxAuthAttempts = 10,
         public int $authWindow = 60,
         public int $maxConnectionsPerIp = 10,
+        public bool $implicitTls = false,
+        public array $trustedProxies = [],
     ) {
         if (min($maxMessageBytes, $maxConnections, $maxRecipients, $bufferMemoryBytes,
             $maxPendingBytes, $idleTimeout, $tlsHandshakeTimeout, $closeTimeout,
@@ -57,8 +60,32 @@ final readonly class Configuration
             throw new InvalidArgumentException('The server hostname must be a FQDN or address literal.');
         }
 
+        foreach ($trustedProxies as $proxy) {
+            if (! is_string($proxy) || ! self::validProxyRange($proxy)) {
+                throw new InvalidArgumentException('Trusted proxies must be IP addresses or CIDR ranges.');
+            }
+        }
+
         $this->onMessage = Closure::fromCallable($onMessage);
         $this->acceptRecipient = $acceptRecipient === null ? null : Closure::fromCallable($acceptRecipient);
         $this->authenticate = $authenticate === null ? null : Closure::fromCallable($authenticate);
+    }
+
+    private static function validProxyRange(string $range): bool
+    {
+        $parts = explode('/', $range);
+
+        if (count($parts) > 2 || filter_var($parts[0], FILTER_VALIDATE_IP) === false) {
+            return false;
+        }
+
+        if (count($parts) === 1) {
+            return true;
+        }
+
+        $bits = $parts[1] ?? '';
+        $binary = inet_pton($parts[0]);
+
+        return $binary !== false && ctype_digit($bits) && (int) $bits <= strlen($binary) * 8;
     }
 }

@@ -3,6 +3,7 @@
 namespace Cosmira\Connect;
 
 use InvalidArgumentException;
+use Psr\Log\LoggerInterface;
 use React\Socket\ConnectionInterface;
 use SensitiveParameter;
 
@@ -14,6 +15,7 @@ final readonly class Tls
         string $certificate,
         string $privateKey,
         #[SensitiveParameter] string $passphrase = '',
+        ?LoggerInterface $logger = null,
     ) {
         if (! extension_loaded('openssl')) {
             throw new InvalidArgumentException('TLS requires the OpenSSL extension.');
@@ -37,6 +39,24 @@ final readonly class Tls
             throw new InvalidArgumentException('TLS certificate and private key must be valid and match.');
         }
 
+        $details = @openssl_x509_parse($cert);
+        $expiresAt = is_array($details) ? ($details['validTo_time_t'] ?? null) : null;
+
+        if (! is_int($expiresAt)) {
+            throw new InvalidArgumentException('TLS certificate must have a valid expiration date.');
+        }
+
+        if ($expiresAt <= time()) {
+            throw new InvalidArgumentException('TLS certificate has expired.');
+        }
+
+        if ($expiresAt < time() + 30 * 86_400) {
+            $logger?->warning('TLS certificate expires soon.', [
+                'expiresAt'     => gmdate('Y-m-d\TH:i:s\Z', $expiresAt),
+                'daysRemaining' => intdiv($expiresAt - time(), 86_400),
+            ]);
+        }
+
         $this->context = [
             'local_cert'          => realpath($certificate),
             'local_pk'            => realpath($privateKey),
@@ -44,6 +64,14 @@ final readonly class Tls
             'crypto_method'       => STREAM_CRYPTO_METHOD_TLSv1_2_SERVER | STREAM_CRYPTO_METHOD_TLSv1_3_SERVER,
             'disable_compression' => true,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function context(): array
+    {
+        return $this->context;
     }
 
     public function upgrade(ConnectionInterface $connection, callable $onSecure, callable $onFailure, int $timeout = 30): void

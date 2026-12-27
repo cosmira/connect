@@ -56,4 +56,39 @@ class ConfigurationTest extends TestCase
         $this->expectException(LogicException::class);
         new Listener($config);
     }
+
+    public function test_implicit_tls_requires_tls_configuration(): void
+    {
+        $config = new Configuration(fn () => null, implicitTls: true);
+        $this->expectException(LogicException::class);
+        new Listener($config);
+    }
+
+    public function test_trusted_proxy_addresses_and_cidr_ranges_are_accepted(): void
+    {
+        $ranges = ['127.0.0.1', '10.0.0.0/8', '192.0.2.128/25', '2001:db8::/32', '::1/128', '0.0.0.0/0'];
+        $config = new Configuration(fn () => null, trustedProxies: $ranges);
+        $this->assertSame($ranges, $config->trustedProxies);
+    }
+
+    #[DataProvider('invalidTrustedProxies')]
+    public function test_invalid_trusted_proxies_fail_before_listening(array $ranges): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Configuration(fn () => null, trustedProxies: $ranges);
+    }
+
+    public static function invalidTrustedProxies(): array
+    {
+        return [
+            'not an address'       => [['proxy.example']],
+            'ipv4 prefix too long' => [['127.0.0.1/33']],
+            'ipv6 prefix too long' => [['2001:db8::/129']],
+            'negative prefix'      => [['10.0.0.0/-1']],
+            'multiple prefixes'    => [['10.0.0.0/8/1']],
+            'missing prefix'       => [['10.0.0.0/']],
+            'empty string'         => [['']],
+            'non-string entry'     => [[null]],
+        ];
+    }
 }

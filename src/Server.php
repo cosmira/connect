@@ -108,6 +108,11 @@ class Server
         }
     }
 
+    public function shutdown(): void
+    {
+        $this->timeout('Server shutting down');
+    }
+
     public function requireAuthentication(): static
     {
         if ($this->config->authenticate === null) {

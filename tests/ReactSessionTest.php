@@ -3,6 +3,7 @@
 namespace Cosmira\Connect\Tests;
 
 use Cosmira\Connect\Connections\ReactSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use React\Socket\ConnectionInterface;
 
@@ -50,5 +51,34 @@ class ReactSessionTest extends TestCase
         $this->assertNull($session->getAuthenticatedIdentity());
         $this->assertNull($session->getClientHostname());
         $this->assertSame(['resume', 'close'], $events);
+    }
+
+    #[DataProvider('remoteAddresses')]
+    public function test_peer_address_is_extracted_and_normalised(?string $remote, ?string $expected): void
+    {
+        $connection = $this->createMock(ConnectionInterface::class);
+        $connection->method('getRemoteAddress')->willReturn($remote);
+        $session = new ReactSession($connection);
+        $this->assertSame($expected, $session->getPeerAddress());
+    }
+
+    public static function remoteAddresses(): array
+    {
+        return [
+            'ipv4'        => ['tcp://192.0.2.1:40001', '192.0.2.1'],
+            'ipv6'        => ['tcp://[2001:db8::1]:40001', '2001:db8::1'],
+            'ipv4 mapped' => ['tcp://[::ffff:192.0.2.1]:40001', '192.0.2.1'],
+            'domain'      => ['tcp://localhost:2525', null],
+            'missing'     => [null, null],
+            'unix socket' => ['unix:///tmp/connect.sock', null],
+        ];
+    }
+
+    public function test_an_explicit_peer_address_overrides_the_transport_address(): void
+    {
+        $connection = $this->createMock(ConnectionInterface::class);
+        $connection->method('getRemoteAddress')->willReturn('tcp://127.0.0.1:40001');
+        $session = new ReactSession($connection, peerAddress: '203.0.113.7');
+        $this->assertSame('203.0.113.7', $session->getPeerAddress());
     }
 }
