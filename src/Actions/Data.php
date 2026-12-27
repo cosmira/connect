@@ -2,19 +2,25 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
 
-/**
- * Обрабатывает команду DATA.
- * Начинает передачу тела письма.
- */
-class Data
+class Data implements Action
 {
-    public function handle(Session $session, string $argument): string
+    public function handle(Session $session, string $argument, Configuration $config): Reply
     {
-        $session->setAwaitingData(true);
+        if ($argument !== '') {
+            return Status::PARAMETERS_ERROR->reply();
+        }
 
-        return Status::START_MAIL_INPUT->response();
+        if ($session->getSender() === null || $session->getRecipients() === []) {
+            return Status::BAD_SEQUENCE->reply();
+        }
+
+        $session->beginData($config->bufferMemoryBytes);
+
+        return Status::START_MAIL_INPUT->reply();
     }
 }

@@ -2,19 +2,21 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
 
-/**
- * Обрабатывает команду QUIT.
- * Завершает соединение с клиентом.
- */
-class Quit
+class Quit implements Action
 {
-    public function handle(Session $session): string
+    public function handle(Session $session, string $argument, Configuration $config): Reply
     {
+        if ($argument !== '') {
+            return Status::PARAMETERS_ERROR->reply();
+        }
+
         $session->close();
 
-        return Status::SERVICE_CLOSING->response();
+        return Status::SERVICE_CLOSING->reply();
     }
 }

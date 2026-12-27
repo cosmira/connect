@@ -1,12 +1,15 @@
 <?xml version="1.0"?>
+<!-- PHP 8.2 has no native Override attribute. Network callbacks can mutate object state. -->
 <psalm
         phpVersion="8.2"
         errorLevel="3"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xmlns="https://getpsalm.org/schema/config"
         xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
-        useDocblockTypes="false"
-        useDocblockPropertyTypes="false"
+        useDocblockTypes="true"
+        useDocblockPropertyTypes="true"
+        ensureOverrideAttribute="false"
+        rememberPropertyAssignmentsAfterCall="false"
         findUnusedBaselineEntry="true"
         findUnusedCode="false"
 >

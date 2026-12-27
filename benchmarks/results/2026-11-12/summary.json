@@ -1,0 +1,5954 @@
+{
+  "capacity_probes": [
+    {
+      "mode": "idle",
+      "last_successful_target": 1010,
+      "first_failed_target": 1020,
+      "steps": [
+        {
+          "healthy_clients": 100,
+          "receiver_active": 100,
+          "mode": "idle",
+          "target": 100,
+          "greetings_received": 100,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 2.2165420014061965,
+          "errors": []
+        },
+        {
+          "healthy_clients": 250,
+          "receiver_active": 250,
+          "mode": "idle",
+          "target": 250,
+          "greetings_received": 250,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 2.5102500003413297,
+          "errors": []
+        },
+        {
+          "healthy_clients": 500,
+          "receiver_active": 500,
+          "mode": "idle",
+          "target": 500,
+          "greetings_received": 500,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 2.140040996891912,
+          "errors": []
+        },
+        {
+          "healthy_clients": 750,
+          "receiver_active": 750,
+          "mode": "idle",
+          "target": 750,
+          "greetings_received": 750,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 3.413124999497086,
+          "errors": []
+        },
+        {
+          "healthy_clients": 900,
+          "receiver_active": 900,
+          "mode": "idle",
+          "target": 900,
+          "greetings_received": 900,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 4.434749993379228,
+          "errors": []
+        },
+        {
+          "healthy_clients": 1000,
+          "receiver_active": 1000,
+          "mode": "idle",
+          "target": 1000,
+          "greetings_received": 1000,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 3.6800000016228296,
+          "errors": []
+        },
+        {
+          "healthy_clients": 1010,
+          "receiver_active": 1010,
+          "mode": "idle",
+          "target": 1010,
+          "greetings_received": 1010,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 4.187124999589287,
+          "errors": []
+        },
+        {
+          "healthy_clients": 1016,
+          "receiver_active": 1010,
+          "mode": "idle",
+          "target": 1020,
+          "greetings_received": 1016,
+          "new_failures": 6,
+          "responsive": false,
+          "noop_ms": null,
+          "errors": [
+            "TimeoutError",
+            "TimeoutError",
+            "TimeoutError",
+            "TimeoutError",
+            "TimeoutError",
+            "Expected 1020 live clients; healthy=1016, receiver active=1010"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "data",
+      "last_successful_target": 500,
+      "first_failed_target": 510,
+      "steps": [
+        {
+          "healthy_clients": 100,
+          "receiver_active": 101,
+          "mode": "data",
+          "target": 100,
+          "greetings_received": 100,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 0.7457500032614917,
+          "errors": []
+        },
+        {
+          "healthy_clients": 250,
+          "receiver_active": 250,
+          "mode": "data",
+          "target": 250,
+          "greetings_received": 250,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 0.5317499962984584,
+          "errors": []
+        },
+        {
+          "healthy_clients": 450,
+          "receiver_active": 450,
+          "mode": "data",
+          "target": 450,
+          "greetings_received": 450,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 0.7385420030914247,
+          "errors": []
+        },
+        {
+          "healthy_clients": 500,
+          "receiver_active": 500,
+          "mode": "data",
+          "target": 500,
+          "greetings_received": 500,
+          "new_failures": 0,
+          "responsive": true,
+          "noop_ms": 1.5467080011148937,
+          "errors": []
+        },
+        {
+          "healthy_clients": 510,
+          "receiver_active": 510,
+          "mode": "data",
+          "target": 510,
+          "greetings_received": 510,
+          "new_failures": 1,
+          "responsive": false,
+          "noop_ms": null,
+          "errors": [
+            "TimeoutError"
+          ]
+        }
+      ]
+    }
+  ],
+  "failed_runs": [
+    {
+      "label": "06-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "interrupted",
+      "receiver_pid": 27744,
+      "waves": [],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:61858"
+      ],
+      "receiver_peak_rss_kernel_bytes": 38535168,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "stored_files": 419,
+      "error": "Execution interrupted before generator completion; no throughput or delivery verdict.",
+      "directory": "/tmp/connect-benchmark-interrupted-20261112/06-attachment1m-c100-files"
+    }
+  ],
+  "groups": [
+    {
+      "fixture": "text64k",
+      "clients": 20,
+      "storage": "files",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 50000,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 20,
+        "mean": 20,
+        "max": 20
+      },
+      "seconds": {
+        "min": 11.335209416996804,
+        "mean": 11.647965966600168,
+        "max": 11.944918749999488
+      },
+      "messages_per_second": {
+        "min": 837.1760586484047,
+        "mean": 858.8034455212338,
+        "max": 882.2069034741698
+      },
+      "payload_mib_per_second": {
+        "min": 52.56142487054736,
+        "mean": 53.91928294414988,
+        "max": 55.3886502106843
+      },
+      "median_seconds": 11.648128791006457,
+      "median_messages_per_second": 858.5069910731945,
+      "median_mib_per_second": 53.90067029029149,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.5,
+              "mean": 31.629605263157895,
+              "max": 31.71875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.1917363249635132,
+              "max": 0.7362917307766074
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.515625,
+              "mean": 32.4022850093985,
+              "max": 32.46875
+            },
+            "cpu_sample_percent": {
+              "min": 4.904827268020356,
+              "mean": 93.09180743793675,
+              "max": 100.17282442827134
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 32.34375,
+              "mean": 32.40955010775862,
+              "max": 32.453125
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.19262540138177348,
+              "max": 0.6949741312206615
+            }
+          },
+          "cpu_load_exact_percent": 92.72735455246675,
+          "kernel_peak_rss_mib": 32.484375
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.125,
+              "mean": 4.232598096804511,
+              "max": 4.28125
+            },
+            "cpu_sample_percent": {
+              "min": 0.44330019948970967,
+              "mean": 20.653482276826622,
+              "max": 35.81283059698535
+            }
+          },
+          "cpu_load_exact_percent": 20.5819814968068,
+          "kernel_peak_rss_mib": 4.3125
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.7259979248046875,
+        "mean": 0.7259979248046875,
+        "max": 0.7259979248046875
+      },
+      "allocated_after_mib": {
+        "min": 4.0,
+        "mean": 4.0,
+        "max": 4.0
+      },
+      "allocated_peak_mib": 4.0
+    },
+    {
+      "fixture": "text64k",
+      "clients": 100,
+      "storage": "files",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 50000,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 100,
+        "mean": 100,
+        "max": 100
+      },
+      "seconds": {
+        "min": 11.765049875000841,
+        "mean": 13.018164366598649,
+        "max": 15.624235790994135
+      },
+      "messages_per_second": {
+        "min": 640.0313035319165,
+        "mean": 776.553363584022,
+        "max": 849.9751472578679
+      },
+      "payload_mib_per_second": {
+        "min": 40.18385013267535,
+        "mean": 48.75527776545572,
+        "max": 53.36500534493873
+      },
+      "median_seconds": 12.400833749998128,
+      "median_messages_per_second": 806.3973924335136,
+      "median_mib_per_second": 50.62901109072488,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.65625,
+              "mean": 31.695230263157896,
+              "max": 31.734375
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.20606193491441935,
+              "max": 0.6583676329051034
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.671875,
+              "mean": 35.13525472689076,
+              "max": 36.265625
+            },
+            "cpu_sample_percent": {
+              "min": 3.3187397469335456,
+              "mean": 91.14795796129114,
+              "max": 100.28267002882012
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 34.9375,
+              "mean": 35.290625,
+              "max": 35.75
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.20644585175882396,
+              "max": 0.8527443379463066
+            }
+          },
+          "cpu_load_exact_percent": 90.68761162639454,
+          "kernel_peak_rss_mib": 36.265625
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.59375,
+              "mean": 9.231512605042017,
+              "max": 9.3125
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 19.204290408132312,
+              "max": 50.074591673596316
+            }
+          },
+          "cpu_load_exact_percent": 19.11242576091456,
+          "kernel_peak_rss_mib": 9.34375
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.8054656982421875,
+        "mean": 0.8054656982421875,
+        "max": 0.8054656982421875
+      },
+      "allocated_after_mib": {
+        "min": 6.0,
+        "mean": 6.0,
+        "max": 6.0
+      },
+      "allocated_peak_mib": 8.0
+    },
+    {
+      "fixture": "text64k",
+      "clients": 250,
+      "storage": "files",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 50000,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 250,
+        "mean": 250,
+        "max": 250
+      },
+      "seconds": {
+        "min": 12.700167250004597,
+        "mean": 13.315324216600857,
+        "max": 14.294371541996952
+      },
+      "messages_per_second": {
+        "min": 699.5760513583922,
+        "mean": 752.6530404173059,
+        "max": 787.391205418683
+      },
+      "payload_mib_per_second": {
+        "min": 43.92231918824043,
+        "mean": 47.254715216477315,
+        "max": 49.43572294000013
+      },
+      "median_seconds": 12.882982875002199,
+      "median_messages_per_second": 776.2177515118597,
+      "median_mib_per_second": 48.73420663169076,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.515625,
+              "mean": 31.626480263157895,
+              "max": 31.6875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.1936281069594423,
+              "max": 0.6576762861950853
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.53125,
+              "mean": 39.2184421182266,
+              "max": 39.921875
+            },
+            "cpu_sample_percent": {
+              "min": 2.2769209126874803,
+              "mean": 92.27962988142907,
+              "max": 100.13653188585904
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 39.78125,
+              "mean": 39.85961021505376,
+              "max": 39.90625
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.1892961696514387,
+              "max": 0.7108045184428469
+            }
+          },
+          "cpu_load_exact_percent": 91.63354994732093,
+          "kernel_peak_rss_mib": 39.984375
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.59375,
+              "mean": 17.73755644499179,
+              "max": 18.84375
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 18.913585757658804,
+              "max": 55.95999648282046
+            }
+          },
+          "cpu_load_exact_percent": 18.815607935978367,
+          "kernel_peak_rss_mib": 18.875
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.9827117919921875,
+        "mean": 0.9827117919921875,
+        "max": 0.9827117919921875
+      },
+      "allocated_after_mib": {
+        "min": 10.0,
+        "mean": 10.0,
+        "max": 10.0
+      },
+      "allocated_peak_mib": 12.0
+    },
+    {
+      "fixture": "attachment1m",
+      "clients": 100,
+      "storage": "files",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 2500,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 100,
+        "mean": 100,
+        "max": 100
+      },
+      "seconds": {
+        "min": 57.46603408399824,
+        "mean": 59.344174125199785,
+        "max": 62.9404741670005
+      },
+      "messages_per_second": {
+        "min": 7.944013873701454,
+        "mean": 8.434732734904053,
+        "max": 8.700791832426592
+      },
+      "payload_mib_per_second": {
+        "min": 10.874047799408112,
+        "mean": 11.545761172222484,
+        "max": 11.909952296498485
+      },
+      "median_seconds": 58.18881025000155,
+      "median_messages_per_second": 8.592717360121428,
+      "median_mib_per_second": 11.762016127651567,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.578125,
+              "mean": 31.629872311827956,
+              "max": 31.65625
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.16592391042895807,
+              "max": 0.5564559585344755
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 25.28125,
+              "mean": 33.58222428925777,
+              "max": 38.34375
+            },
+            "cpu_sample_percent": {
+              "min": 0.21861672807048313,
+              "mean": 97.09279482073123,
+              "max": 103.23245672076605
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 27.28125,
+              "mean": 32.4293956043956,
+              "max": 37.234375
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.1997751199998651,
+              "max": 0.8206684548229702
+            }
+          },
+          "cpu_load_exact_percent": 96.81334234616398,
+          "kernel_peak_rss_mib": 39.234375
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.59375,
+              "mean": 10.04499379889334,
+              "max": 10.796875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 1.6531679120965588,
+              "max": 99.57303058387404
+            }
+          },
+          "cpu_load_exact_percent": 1.6439790668275907,
+          "kernel_peak_rss_mib": 10.828125
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.8132781982421875,
+        "mean": 0.8132965087890625,
+        "max": 0.8133087158203125
+      },
+      "allocated_after_mib": {
+        "min": 4.0,
+        "mean": 6.0,
+        "max": 8.0
+      },
+      "allocated_peak_mib": 10.0
+    },
+    {
+      "fixture": "attachment5m",
+      "clients": 100,
+      "storage": "files",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 500,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 58,
+        "mean": 66.8,
+        "max": 75
+      },
+      "seconds": {
+        "min": 59.33685620799952,
+        "mean": 60.59914570819965,
+        "max": 62.455547249999654
+      },
+      "messages_per_second": {
+        "min": 1.6011388003649356,
+        "mean": 1.6506654769432587,
+        "max": 1.6852931953364672
+      },
+      "payload_mib_per_second": {
+        "min": 10.955820826280952,
+        "mean": 11.294707994957149,
+        "max": 11.531648776263827
+      },
+      "median_seconds": 60.21218987499742,
+      "median_messages_per_second": 1.6607932747107097,
+      "median_mib_per_second": 11.36400763199031,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.640625,
+              "mean": 31.701276881720432,
+              "max": 31.734375
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.16765828014634068,
+              "max": 0.7300434109335462
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.65625,
+              "mean": 32.81508616663553,
+              "max": 46.546875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 97.48301385957177,
+              "max": 102.69538504549315
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 32.6875,
+              "mean": 32.92208149779736,
+              "max": 33.125
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.17075080370695514,
+              "max": 0.8339867597369507
+            }
+          },
+          "cpu_load_exact_percent": 97.25039459925226,
+          "kernel_peak_rss_mib": 46.8125
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.609375,
+              "mean": 20.584231388940783,
+              "max": 21.765625
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 1.107074944371982,
+              "max": 85.98334931070461
+            }
+          },
+          "cpu_load_exact_percent": 1.1073340921853994,
+          "kernel_peak_rss_mib": 21.796875
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.7776641845703125,
+        "mean": 0.7930816650390625,
+        "max": 0.8069305419921875
+      },
+      "allocated_after_mib": {
+        "min": 4.0,
+        "mean": 4.0,
+        "max": 4.0
+      },
+      "allocated_peak_mib": 17.6875
+    },
+    {
+      "fixture": "attachment1m",
+      "clients": 20,
+      "storage": "fsync",
+      "waves": 1,
+      "runs": 5,
+      "passed": 5,
+      "delivered": 500,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 20,
+        "mean": 20,
+        "max": 20
+      },
+      "seconds": {
+        "min": 11.214622542000143,
+        "mean": 11.38604268340132,
+        "max": 11.52075620800315
+      },
+      "messages_per_second": {
+        "min": 8.679985774764749,
+        "mean": 8.78349055265815,
+        "max": 8.916929626965837
+      },
+      "payload_mib_per_second": {
+        "min": 11.881472227212464,
+        "mean": 12.023153236356466,
+        "max": 12.205809371579763
+      },
+      "median_seconds": 11.438163292004901,
+      "median_messages_per_second": 8.742662387928878,
+      "median_mib_per_second": 11.967266197148493,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.5625,
+              "mean": 31.65138888888889,
+              "max": 31.75
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.16795354339706725,
+              "max": 0.46765256605076766
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.578125,
+              "mean": 33.394252232142854,
+              "max": 34.90625
+            },
+            "cpu_sample_percent": {
+              "min": 34.145525997473484,
+              "mean": 98.08613182963873,
+              "max": 100.29297445194747
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 33.203125,
+              "mean": 33.4,
+              "max": 33.515625
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.21453146426182731,
+              "max": 0.7095855436936175
+            }
+          },
+          "cpu_load_exact_percent": 97.6812573012202,
+          "kernel_peak_rss_mib": 34.90625
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.59375,
+              "mean": 5.687565651260504,
+              "max": 5.75
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 1.749399597369814,
+              "max": 50.10106867670857
+            }
+          },
+          "cpu_load_exact_percent": 1.7578539407004028,
+          "kernel_peak_rss_mib": 5.75
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.7247772216796875,
+        "mean": 0.7279998779296875,
+        "max": 0.7301483154296875
+      },
+      "allocated_after_mib": {
+        "min": 4.0,
+        "mean": 4.0,
+        "max": 4.0
+      },
+      "allocated_peak_mib": 6.0
+    },
+    {
+      "fixture": "attachment1m",
+      "clients": 100,
+      "storage": "files",
+      "waves": 5,
+      "runs": 1,
+      "passed": 1,
+      "delivered": 500,
+      "corrupt": 0,
+      "observed_connections": {
+        "min": 52,
+        "mean": 52,
+        "max": 52
+      },
+      "seconds": {
+        "min": 58.298991751005815,
+        "mean": 58.298991751005815,
+        "max": 58.298991751005815
+      },
+      "messages_per_second": {
+        "min": 8.576477653944567,
+        "mean": 8.576477653944567,
+        "max": 8.576477653944567
+      },
+      "payload_mib_per_second": {
+        "min": 11.739786642151783,
+        "mean": 11.739786642151783,
+        "max": 11.739786642151783
+      },
+      "median_seconds": 58.298991751005815,
+      "median_messages_per_second": 8.576477653944567,
+      "median_mib_per_second": 11.739786642151783,
+      "resources": {
+        "receiver": {
+          "baseline": {
+            "rss_mib": {
+              "min": 31.65625,
+              "mean": 31.67013888888889,
+              "max": 31.671875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.2623276655800874,
+              "max": 0.6691887745580822
+            }
+          },
+          "load": {
+            "rss_mib": {
+              "min": 31.671875,
+              "mean": 34.92753067484663,
+              "max": 35.171875
+            },
+            "cpu_sample_percent": {
+              "min": 47.57753851602039,
+              "mean": 98.5704070172858,
+              "max": 101.06731430621839
+            }
+          },
+          "recovery": {
+            "rss_mib": {
+              "min": 34.9375,
+              "mean": 35.112902088036115,
+              "max": 35.171875
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 0.22612770126140025,
+              "max": 0.7650718000719988
+            }
+          },
+          "cpu_load_exact_percent": 98.17793982805748,
+          "kernel_peak_rss_mib": 36.546875
+        },
+        "generator": {
+          "load": {
+            "rss_mib": {
+              "min": 0.609375,
+              "mean": 7.239183921267894,
+              "max": 7.78125
+            },
+            "cpu_sample_percent": {
+              "min": 0.0,
+              "mean": 1.6788749578104083,
+              "max": 51.068368621240495
+            }
+          },
+          "cpu_load_exact_percent": 1.6891286974667283,
+          "kernel_peak_rss_mib": 7.8125
+        }
+      },
+      "heap_after_mib": {
+        "min": 0.7634735107421875,
+        "mean": 0.7634735107421875,
+        "max": 0.7634735107421875
+      },
+      "allocated_after_mib": {
+        "min": 6.0,
+        "mean": 6.0,
+        "max": 6.0
+      },
+      "allocated_peak_mib": 8.0
+    }
+  ],
+  "runs": [
+    {
+      "label": "00-text64k-c20-files",
+      "clients_requested": 20,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26559,
+      "waves": [
+        {
+          "elapsed_seconds": 11.944918749999488,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 92.64178439891418,
+          "generator_cpu_mean_percent": 20.650487890510814,
+          "generator_peak_rss_kernel_bytes": 4521984,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 33980416,
+          "receiver_rss_after_5s_bytes": 33980416
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56040"
+      ],
+      "elapsed_seconds": 11.944918749999488,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 92.64178439891418,
+      "generator_cpu_mean_percent": 20.650487890510814,
+      "recovery_noop_ms": 0.2532090002205223,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794428932.1409",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "761264",
+        "heap_allocated": "4194304",
+        "heap_peak": "4194304"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208643.36842105,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.1283541604574141,
+              "max": 0.3963399995095752,
+              "last": 0.23195111790868173
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 33945243.00917431,
+              "max": 33980416,
+              "last": 33980416
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16973728.880733944,
+              "max": 17008000,
+              "last": 17008000
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 92.57617405674473,
+              "max": 99.84599717521824,
+              "last": 90.18158934756025
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 4471629.504587156,
+              "max": 4489216,
+              "last": 4489216
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 2986133.4311926607,
+              "max": 2998912,
+              "last": 2998912
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.62730645826666,
+              "max": 31.989637298420018,
+              "last": 20.7462326987418
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33980416,
+              "mean": 33980416,
+              "max": 33980416,
+              "last": 33980416
+            },
+            "footprint_bytes": {
+              "min": 17008000,
+              "mean": 17008000,
+              "max": 17008000,
+              "last": 17008000
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.44183497165064106,
+              "max": 22.743568699150885,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 837.1760586484047,
+      "payload_mib_per_second": 52.56142487054736,
+      "receiver_peak_rss_kernel_bytes": 33980416,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/00-text64k-c20-files"
+    },
+    {
+      "label": "01-text64k-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26577,
+      "waves": [
+        {
+          "elapsed_seconds": 15.624235790994135,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 90.51909389909935,
+          "generator_cpu_mean_percent": 18.58570901543744,
+          "generator_peak_rss_kernel_bytes": 9797632,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 37011456,
+          "receiver_rss_after_5s_bytes": 37011456
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56105"
+      ],
+      "elapsed_seconds": 15.624235790994135,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 90.51909389909935,
+      "generator_cpu_mean_percent": 18.58570901543744,
+      "recovery_noop_ms": 0.7391249964712188,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794428957.2682",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "844592",
+        "heap_allocated": "6291456",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208643.36842105,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.17036967489177868,
+              "max": 0.5323230020788999,
+              "last": 0.5323230020788999
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 36968777.3986014,
+              "max": 37027840,
+              "last": 37011456
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 19997048.83916084,
+              "max": 20055424,
+              "last": 20039040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 90.7204525021938,
+              "max": 100.24214703234229,
+              "last": 99.36706469269066
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 9691479.72027972,
+              "max": 9764864,
+              "last": 9764864
+            },
+            "footprint_bytes": {
+              "min": 180416,
+              "mean": 8204840.503496503,
+              "max": 8274560,
+              "last": 8274560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 18.608886238666756,
+              "max": 47.016422031995084,
+              "last": 18.036321658224523
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 37011456,
+              "mean": 37011456,
+              "max": 37011456,
+              "last": 37011456
+            },
+            "footprint_bytes": {
+              "min": 20039040,
+              "mean": 20039040,
+              "max": 20039040,
+              "last": 20039040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.35170620444312317,
+              "max": 14.547217336123358,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 640.0313035319165,
+      "payload_mib_per_second": 40.18385013267535,
+      "receiver_peak_rss_kernel_bytes": 37044224,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/01-text64k-c100-files"
+    },
+    {
+      "label": "02-text64k-c250-files",
+      "clients_requested": 250,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26602,
+      "waves": [
+        {
+          "elapsed_seconds": 13.824940915998013,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 91.81571065747782,
+          "generator_cpu_mean_percent": 19.00399441823103,
+          "generator_peak_rss_kernel_bytes": 19791872,
+          "receiver_rss_before_bytes": 33226752,
+          "receiver_rss_at_completion_bytes": 41828352,
+          "receiver_rss_after_5s_bytes": 41828352
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "250",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56236"
+      ],
+      "elapsed_seconds": 13.824940915998013,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 91.81571065747782,
+      "generator_cpu_mean_percent": 19.00399441823103,
+      "recovery_noop_ms": 0.43079200258944184,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794428980.8988",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "250",
+        "heap_used": "1030448",
+        "heap_allocated": "10485760",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 250,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 33225027.36842105,
+              "max": 33226752,
+              "last": 33226752
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 16450944,
+              "max": 16450944,
+              "last": 16450944
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.133917498925812,
+              "max": 0.46268322162202513,
+              "last": 0.46268322162202513
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33226752,
+              "mean": 41246104.790513836,
+              "max": 41844736,
+              "last": 41828352
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 24274465.897233203,
+              "max": 24872320,
+              "last": 24855936
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 91.95095840466423,
+              "max": 100.13653188585904,
+              "last": 97.74915803037247
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 18676011.509881422,
+              "max": 19759104,
+              "last": 19759104
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 17189850.308300395,
+              "max": 18268800,
+              "last": 18268800
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 18.99608988428873,
+              "max": 50.89782029251444,
+              "last": 18.962087187378483
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 41828352,
+              "mean": 41828352,
+              "max": 41828352,
+              "last": 41828352
+            },
+            "footprint_bytes": {
+              "min": 24855936,
+              "mean": 24855936,
+              "max": 24855936,
+              "last": 24855936
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.8763467814697822,
+              "max": 62.62803293826872,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 723.330396908109,
+      "payload_mib_per_second": 45.41371665005536,
+      "receiver_peak_rss_kernel_bytes": 41861120,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/02-text64k-c250-files"
+    },
+    {
+      "label": "03-text64k-c20-files",
+      "clients_requested": 20,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26617,
+      "waves": [
+        {
+          "elapsed_seconds": 11.517563000001246,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 93.86858320924455,
+          "generator_cpu_mean_percent": 20.777016804681175,
+          "generator_peak_rss_kernel_bytes": 4472832,
+          "receiver_rss_before_bytes": 33046528,
+          "receiver_rss_at_completion_bytes": 33964032,
+          "receiver_rss_after_5s_bytes": 33964032
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56548"
+      ],
+      "elapsed_seconds": 11.517563000001246,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 93.86858320924455,
+      "generator_cpu_mean_percent": 20.777016804681175,
+      "recovery_noop_ms": 0.23870799486758187,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429002.079",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "761264",
+        "heap_allocated": "4194304",
+        "heap_peak": "4194304"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33030144,
+              "mean": 33044803.36842105,
+              "max": 33046528,
+              "last": 33046528
+            },
+            "footprint_bytes": {
+              "min": 16270720,
+              "mean": 16270720,
+              "max": 16270720,
+              "last": 16270720
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.2103464976392242,
+              "max": 0.690724898595546,
+              "last": 0.690724898595546
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33046528,
+              "mean": 33959140.09478673,
+              "max": 33980416,
+              "last": 33964032
+            },
+            "footprint_bytes": {
+              "min": 16270720,
+              "mean": 16987655.886255924,
+              "max": 17008000,
+              "last": 16991616
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 93.51314087654764,
+              "max": 100.17282442827134,
+              "last": 99.79011334338593
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 4422204.663507109,
+              "max": 4440064,
+              "last": 4440064
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 2936868.0947867297,
+              "max": 2949760,
+              "last": 2949760
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.688999244912186,
+              "max": 35.81283059698535,
+              "last": 22.037012664334704
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33964032,
+              "mean": 33964032,
+              "max": 33964032,
+              "last": 33964032
+            },
+            "footprint_bytes": {
+              "min": 16991616,
+              "mean": 16991616,
+              "max": 16991616,
+              "last": 16991616
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.0699099515244912,
+              "max": 83.01907774096597,
+              "last": 0.2284884713433494
+            }
+          }
+        }
+      },
+      "messages_per_second": 868.2392273433987,
+      "payload_mib_per_second": 54.511700909543336,
+      "receiver_peak_rss_kernel_bytes": 33996800,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/03-text64k-c20-files"
+    },
+    {
+      "label": "04-text64k-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26667,
+      "waves": [
+        {
+          "elapsed_seconds": 12.400833749998128,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 91.1841918828109,
+          "generator_cpu_mean_percent": 19.214603211661956,
+          "generator_peak_rss_kernel_bytes": 9797632,
+          "receiver_rss_before_bytes": 33275904,
+          "receiver_rss_at_completion_bytes": 36634624,
+          "receiver_rss_after_5s_bytes": 36634624
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56624"
+      ],
+      "elapsed_seconds": 12.400833749998128,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 91.1841918828109,
+      "generator_cpu_mean_percent": 19.214603211661956,
+      "recovery_noop_ms": 0.4489170023589395,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429023.945",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "844592",
+        "heap_allocated": "6291456",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33259520,
+              "mean": 33274179.36842105,
+              "max": 33275904,
+              "last": 33275904
+            },
+            "footprint_bytes": {
+              "min": 16500096,
+              "mean": 16500096,
+              "max": 16500096,
+              "last": 16500096
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.1996120810183251,
+              "max": 0.5797699044638543,
+              "last": 0.5797699044638543
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33275904,
+              "mean": 36503263.295154184,
+              "max": 36651008,
+              "last": 36634624
+            },
+            "footprint_bytes": {
+              "min": 16500096,
+              "mean": 19531713.40969163,
+              "max": 19678592,
+              "last": 19662208
+            },
+            "cpu_percent": {
+              "min": 0.20563266468337513,
+              "mean": 90.96977065078633,
+              "max": 99.97559378593405,
+              "last": 92.96815211073564
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 9674282.854625551,
+              "max": 9764864,
+              "last": 9764864
+            },
+            "footprint_bytes": {
+              "min": 180416,
+              "mean": 8188596.158590308,
+              "max": 8274560,
+              "last": 8274560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 19.176226368054085,
+              "max": 42.463359273539375,
+              "last": 19.47025982690123
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 36634624,
+              "mean": 36634624,
+              "max": 36634624,
+              "last": 36634624
+            },
+            "footprint_bytes": {
+              "min": 19662208,
+              "mean": 19662208,
+              "max": 19662208,
+              "last": 19662208
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.8405034688290408,
+              "max": 56.77782279490663,
+              "last": 0.35555936503820784
+            }
+          }
+        }
+      },
+      "messages_per_second": 806.3973924335136,
+      "payload_mib_per_second": 50.62901109072488,
+      "receiver_peak_rss_kernel_bytes": 36667392,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/04-text64k-c100-files"
+    },
+    {
+      "label": "05-text64k-c250-files",
+      "clients_requested": 250,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26675,
+      "waves": [
+        {
+          "elapsed_seconds": 14.294371541996952,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 90.63580494091018,
+          "generator_cpu_mean_percent": 18.106420365497396,
+          "generator_peak_rss_kernel_bytes": 19775488,
+          "receiver_rss_before_bytes": 33144832,
+          "receiver_rss_at_completion_bytes": 41762816,
+          "receiver_rss_after_5s_bytes": 41762816
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "250",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:56735"
+      ],
+      "elapsed_seconds": 14.294371541996952,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 90.63580494091018,
+      "generator_cpu_mean_percent": 18.106420365497396,
+      "recovery_noop_ms": 0.5031250038882717,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429048.1011",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "250",
+        "heap_used": "1030448",
+        "heap_allocated": "10485760",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 250,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33128448,
+              "mean": 33143107.36842105,
+              "max": 33144832,
+              "last": 33144832
+            },
+            "footprint_bytes": {
+              "min": 16369024,
+              "mean": 16369024,
+              "max": 16369024,
+              "last": 16369024
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.14628768536516262,
+              "max": 0.3937872025046743,
+              "last": 0.3084320367911705
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33144832,
+              "mean": 41164956.9348659,
+              "max": 41779200,
+              "last": 41762816
+            },
+            "footprint_bytes": {
+              "min": 16369024,
+              "mean": 24193294.222222224,
+              "max": 24806784,
+              "last": 24790400
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 91.27905166526824,
+              "max": 99.9924404540717,
+              "last": 97.08031727555394
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 18699040.36781609,
+              "max": 19742720,
+              "last": 19742720
+            },
+            "footprint_bytes": {
+              "min": 229632,
+              "mean": 17212815.203065135,
+              "max": 18252416,
+              "last": 18252416
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 18.217373715779786,
+              "max": 55.95999648282046,
+              "last": 14.92518788431033
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 41762816,
+              "mean": 41762816,
+              "max": 41762816,
+              "last": 41762816
+            },
+            "footprint_bytes": {
+              "min": 24790400,
+              "mean": 24790400,
+              "max": 24790400,
+              "last": 24790400
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.17063533697873046,
+              "max": 1.7176604142956995,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 699.5760513583922,
+      "payload_mib_per_second": 43.92231918824043,
+      "receiver_peak_rss_kernel_bytes": 41795584,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/05-text64k-c250-files"
+    },
+    {
+      "label": "06-text64k-c20-files",
+      "clients_requested": 20,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26728,
+      "waves": [
+        {
+          "elapsed_seconds": 11.794009874996846,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 91.6425558218911,
+          "generator_cpu_mean_percent": 20.24637104181362,
+          "generator_peak_rss_kernel_bytes": 4472832,
+          "receiver_rss_before_bytes": 33226752,
+          "receiver_rss_at_completion_bytes": 34029568,
+          "receiver_rss_after_5s_bytes": 34029568
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57004"
+      ],
+      "elapsed_seconds": 11.794009874996846,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 91.6425558218911,
+      "generator_cpu_mean_percent": 20.24637104181362,
+      "recovery_noop_ms": 0.6270829981076531,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429069.6268",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "761264",
+        "heap_allocated": "4194304",
+        "heap_peak": "4194304"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 33225027.36842105,
+              "max": 33226752,
+              "last": 33226752
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 16450944,
+              "max": 16450944,
+              "last": 16450944
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.2050146792017316,
+              "max": 0.6033868052990027,
+              "last": 0.3320620111366388
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33226752,
+              "mean": 34028120.11162791,
+              "max": 34045952,
+              "last": 34029568
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 17056618.567441862,
+              "max": 17073536,
+              "last": 17057152
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 91.77858170639597,
+              "max": 100.0379251647226,
+              "last": 88.96444718011735
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 131072,
+              "mean": 4420022.176744186,
+              "max": 4440064,
+              "last": 4440064
+            },
+            "footprint_bytes": {
+              "min": 180544,
+              "mean": 2936879.925581395,
+              "max": 2949760,
+              "last": 2949760
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.26627462650042,
+              "max": 27.398177256361812,
+              "last": 19.461929596089877
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34029568,
+              "mean": 34029568,
+              "max": 34029568,
+              "last": 34029568
+            },
+            "footprint_bytes": {
+              "min": 17057152,
+              "mean": 17057152,
+              "max": 17057152,
+              "last": 17057152
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.2152041729702871,
+              "max": 0.8518499615241122,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 847.888047067001,
+      "payload_mib_per_second": 53.233968439682904,
+      "receiver_peak_rss_kernel_bytes": 34062336,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/06-text64k-c20-files"
+    },
+    {
+      "label": "07-text64k-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26739,
+      "waves": [
+        {
+          "elapsed_seconds": 11.913702958001522,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 92.771778197728,
+          "generator_cpu_mean_percent": 19.73968973618336,
+          "generator_peak_rss_kernel_bytes": 9797632,
+          "receiver_rss_before_bytes": 33275904,
+          "receiver_rss_at_completion_bytes": 37486592,
+          "receiver_rss_after_5s_bytes": 37486592
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57048"
+      ],
+      "elapsed_seconds": 11.913702958001522,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 92.771778197728,
+      "generator_cpu_mean_percent": 19.73968973618336,
+      "recovery_noop_ms": 0.46204100362956524,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429091.1921",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "844592",
+        "heap_allocated": "6291456",
+        "heap_peak": "8388608"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33259520,
+              "mean": 33274179.36842105,
+              "max": 33275904,
+              "last": 33275904
+            },
+            "footprint_bytes": {
+              "min": 16500096,
+              "mean": 16500096,
+              "max": 16500096,
+              "last": 16500096
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.2121624236665281,
+              "max": 0.6583676329051034,
+              "last": 0.5472031727495268
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33275904,
+              "mean": 37415118.67889908,
+              "max": 38027264,
+              "last": 37486592
+            },
+            "footprint_bytes": {
+              "min": 16500096,
+              "mean": 20443604.550458714,
+              "max": 21054848,
+              "last": 20514176
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 92.53848668339919,
+              "max": 100.05916287751116,
+              "last": 93.1364102234022
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 9685499.302752294,
+              "max": 9764864,
+              "last": 9764864
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 8200003.229357799,
+              "max": 8274560,
+              "last": 8274560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 19.679453240061044,
+              "max": 49.02066600251823,
+              "last": 12.80299285067508
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 37486592,
+              "mean": 37486592,
+              "max": 37486592,
+              "last": 37486592
+            },
+            "footprint_bytes": {
+              "min": 20514176,
+              "mean": 20514176,
+              "max": 20514176,
+              "last": 20514176
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.8406691545553097,
+              "max": 59.48712496190472,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 839.3695927498146,
+      "payload_mib_per_second": 52.699144143191624,
+      "receiver_peak_rss_kernel_bytes": 38027264,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/07-text64k-c100-files"
+    },
+    {
+      "label": "08-text64k-c250-files",
+      "clients_requested": 250,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26753,
+      "waves": [
+        {
+          "elapsed_seconds": 12.700167250004597,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 93.93805522518362,
+          "generator_cpu_mean_percent": 19.39560284136501,
+          "generator_peak_rss_kernel_bytes": 19775488,
+          "receiver_rss_before_bytes": 33177600,
+          "receiver_rss_at_completion_bytes": 41844736,
+          "receiver_rss_after_5s_bytes": 41844736
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "250",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57166"
+      ],
+      "elapsed_seconds": 12.700167250004597,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 93.93805522518362,
+      "generator_cpu_mean_percent": 19.39560284136501,
+      "recovery_noop_ms": 0.3753339988179505,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429113.7704",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "250",
+        "heap_used": "1030448",
+        "heap_allocated": "10485760",
+        "heap_peak": "12582912"
+      },
+      "peak_connections_observed": 250,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33161216,
+              "mean": 33175875.36842105,
+              "max": 33177600,
+              "last": 33177600
+            },
+            "footprint_bytes": {
+              "min": 16385344,
+              "mean": 16385344,
+              "max": 16385344,
+              "last": 16385344
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.2137388172753748,
+              "max": 0.5884462654846928,
+              "last": 0.5067073092292876
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33177600,
+              "mean": 41092402.32478633,
+              "max": 41861120,
+              "last": 41844736
+            },
+            "footprint_bytes": {
+              "min": 16385344,
+              "mean": 24104378.529914528,
+              "max": 24872256,
+              "last": 24855872
+            },
+            "cpu_percent": {
+              "min": 0.333221944724554,
+              "mean": 93.86300179328427,
+              "max": 100.11979141341207,
+              "last": 91.16817087228904
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 18530864.136752136,
+              "max": 19742720,
+              "last": 19742720
+            },
+            "footprint_bytes": {
+              "min": 180416,
+              "mean": 17045039.316239316,
+              "max": 18252416,
+              "last": 18252416
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 19.33097958731877,
+              "max": 51.39831341481288,
+              "last": 9.717014953053166
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 41844736,
+              "mean": 41844736,
+              "max": 41844736,
+              "last": 41844736
+            },
+            "footprint_bytes": {
+              "min": 24855872,
+              "mean": 24855872,
+              "max": 24855872,
+              "last": 24855872
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.5254303779484722,
+              "max": 27.46812030187794,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 787.391205418683,
+      "payload_mib_per_second": 49.43572294000013,
+      "receiver_peak_rss_kernel_bytes": 41926656,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/08-text64k-c250-files"
+    },
+    {
+      "label": "09-text64k-c20-files",
+      "clients_requested": 20,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26758,
+      "waves": [
+        {
+          "elapsed_seconds": 11.335209416996804,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 93.13242690664775,
+          "generator_cpu_mean_percent": 20.85207174431038,
+          "generator_peak_rss_kernel_bytes": 4505600,
+          "receiver_rss_before_bytes": 33095680,
+          "receiver_rss_at_completion_bytes": 33914880,
+          "receiver_rss_after_5s_bytes": 33914880
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57475"
+      ],
+      "elapsed_seconds": 11.335209416996804,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 93.13242690664775,
+      "generator_cpu_mean_percent": 20.85207174431038,
+      "recovery_noop_ms": 0.42829199810512364,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429134.5304",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "761264",
+        "heap_allocated": "4194304",
+        "heap_peak": "4194304"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33079296,
+              "mean": 33093955.36842105,
+              "max": 33095680,
+              "last": 33095680
+            },
+            "footprint_bytes": {
+              "min": 16303424,
+              "mean": 16303424,
+              "max": 16303424,
+              "last": 16303424
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.1486039115598783,
+              "max": 0.40135215057282253,
+              "last": 0.3321605802465453
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33095680,
+              "mean": 33916304.69565217,
+              "max": 33931264,
+              "last": 33914880
+            },
+            "footprint_bytes": {
+              "min": 16303424,
+              "mean": 16928390.492753625,
+              "max": 16942400,
+              "last": 16926016
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 93.08669478238593,
+              "max": 99.99758124534995,
+              "last": 89.67572650908559
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 4454469.256038647,
+              "max": 4472832,
+              "last": 4472832
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 2969228.6763285026,
+              "max": 2982528,
+              "last": 2982528
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.838992693221865,
+              "max": 25.830980421616598,
+              "last": 21.008065219046713
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33914880,
+              "mean": 33914880,
+              "max": 33914880,
+              "last": 33914880
+            },
+            "footprint_bytes": {
+              "min": 16926016,
+              "mean": 16926016,
+              "max": 16926016,
+              "last": 16926016
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.4199040242310459,
+              "max": 21.522990372923044,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 882.2069034741698,
+      "payload_mib_per_second": 55.3886502106843,
+      "receiver_peak_rss_kernel_bytes": 33947648,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/09-text64k-c20-files"
+    },
+    {
+      "label": "10-text64k-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26781,
+      "waves": [
+        {
+          "elapsed_seconds": 11.765049875000841,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 92.40748827112436,
+          "generator_cpu_mean_percent": 20.069919168105788,
+          "generator_peak_rss_kernel_bytes": 9797632,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 36683776,
+          "receiver_rss_after_5s_bytes": 36683776
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57520"
+      ],
+      "elapsed_seconds": 11.765049875000841,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 92.40748827112436,
+      "generator_cpu_mean_percent": 20.069919168105788,
+      "recovery_noop_ms": 0.3554580034688115,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429155.6357",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "844592",
+        "heap_allocated": "6291456",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208643.36842105,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.19913501455851138,
+              "max": 0.599382509262647,
+              "last": 0.43916491538708774
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 36590629.925925925,
+              "max": 36700160,
+              "last": 36683776
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 19619124.14814815,
+              "max": 19727744,
+              "last": 19711360
+            },
+            "cpu_percent": {
+              "min": 0.19565398164435888,
+              "mean": 92.17859977317288,
+              "max": 100.21626259447311,
+              "last": 94.02696185654001
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 9662994.962962963,
+              "max": 9764864,
+              "last": 9764864
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 8177543.407407408,
+              "max": 8274560,
+              "last": 8274560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.028639006465017,
+              "max": 47.92113439184596,
+              "last": 21.03103316349351
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 36683776,
+              "mean": 36683776,
+              "max": 36683776,
+              "last": 36683776
+            },
+            "footprint_bytes": {
+              "min": 19711360,
+              "mean": 19711360,
+              "max": 19711360,
+              "last": 19711360
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.8045439706370182,
+              "max": 53.25845799028975,
+              "last": 0.5552369214325596
+            }
+          }
+        }
+      },
+      "messages_per_second": 849.9751472578679,
+      "payload_mib_per_second": 53.36500534493873,
+      "receiver_peak_rss_kernel_bytes": 36716544,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/10-text64k-c100-files"
+    },
+    {
+      "label": "11-text64k-c250-files",
+      "clients_requested": 250,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26791,
+      "waves": [
+        {
+          "elapsed_seconds": 12.882982875002199,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 91.18294482452818,
+          "generator_cpu_mean_percent": 18.68096871160041,
+          "generator_peak_rss_kernel_bytes": 19791872,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 41828352,
+          "receiver_rss_after_5s_bytes": 41828352
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "250",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57655"
+      ],
+      "elapsed_seconds": 12.882982875002199,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 91.18294482452818,
+      "generator_cpu_mean_percent": 18.68096871160041,
+      "recovery_noop_ms": 0.34987500112038106,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429178.2003",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "250",
+        "heap_used": "1030448",
+        "heap_allocated": "10485760",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 250,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208643.36842105,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.23697406470706517,
+              "max": 0.6576762861950853,
+              "last": 0.5823901186501577
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 41111690.847457625,
+              "max": 41844736,
+              "last": 41828352
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 24140107.93220339,
+              "max": 24872320,
+              "last": 24855936
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 91.09396120066593,
+              "max": 99.98291106599281,
+              "last": 95.14146183264202
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 638976,
+              "mean": 18515863.86440678,
+              "max": 19759104,
+              "last": 19759104
+            },
+            "footprint_bytes": {
+              "min": 213248,
+              "mean": 17030070.77966102,
+              "max": 18268800,
+              "last": 18268800
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 18.621731144529434,
+              "max": 51.207605623063245,
+              "last": 14.10369973537438
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 41828352,
+              "mean": 41828352,
+              "max": 41828352,
+              "last": 41828352
+            },
+            "footprint_bytes": {
+              "min": 24855936,
+              "mean": 24855936,
+              "max": 24855936,
+              "last": 24855936
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.45721708061694744,
+              "max": 27.495810945829554,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 776.2177515118597,
+      "payload_mib_per_second": 48.73420663169076,
+      "receiver_peak_rss_kernel_bytes": 41861120,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/11-text64k-c250-files"
+    },
+    {
+      "label": "12-text64k-c20-files",
+      "clients_requested": 20,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26800,
+      "waves": [
+        {
+          "elapsed_seconds": 11.648128791006457,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 92.3908629568257,
+          "generator_cpu_mean_percent": 20.395859649442666,
+          "generator_peak_rss_kernel_bytes": 4472832,
+          "receiver_rss_before_bytes": 33259520,
+          "receiver_rss_at_completion_bytes": 34029568,
+          "receiver_rss_after_5s_bytes": 34029568
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57932"
+      ],
+      "elapsed_seconds": 11.648128791006457,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 92.3908629568257,
+      "generator_cpu_mean_percent": 20.395859649442666,
+      "recovery_noop_ms": 0.44024999806424603,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429198.9457",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "761264",
+        "heap_allocated": "4194304",
+        "heap_peak": "4194304"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33243136,
+              "mean": 33257795.36842105,
+              "max": 33259520,
+              "last": 33259520
+            },
+            "footprint_bytes": {
+              "min": 16483712,
+              "mean": 16483712,
+              "max": 16483712,
+              "last": 16483712
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.21590544833734063,
+              "max": 0.7362917307766074,
+              "last": 0.27495957918031155
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33259520,
+              "mean": 34030875.643192485,
+              "max": 34045952,
+              "last": 34029568
+            },
+            "footprint_bytes": {
+              "min": 16483712,
+              "mean": 17059382.68544601,
+              "max": 17073536,
+              "last": 17057152
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 92.34743906396288,
+              "max": 100.00665213498604,
+              "last": 94.05761118429989
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 4422372.356807511,
+              "max": 4440064,
+              "last": 4440064
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 2936989.145539906,
+              "max": 2949760,
+              "last": 2949760
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 20.370824180217245,
+              "max": 31.04138941458339,
+              "last": 21.119224829038362
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34029568,
+              "mean": 34029568,
+              "max": 34029568,
+              "last": 34029568
+            },
+            "footprint_bytes": {
+              "min": 17057152,
+              "mean": 17057152,
+              "max": 17057152,
+              "last": 17057152
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.4820728662536506,
+              "max": 26.012955017724035,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 858.5069910731945,
+      "payload_mib_per_second": 53.90067029029149,
+      "receiver_peak_rss_kernel_bytes": 34062336,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/12-text64k-c20-files"
+    },
+    {
+      "label": "13-text64k-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26807,
+      "waves": [
+        {
+          "elapsed_seconds": 13.386999458998616,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 87.05799883706813,
+          "generator_cpu_mean_percent": 18.232801214907795,
+          "generator_peak_rss_kernel_bytes": 9797632,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 37208064,
+          "receiver_rss_after_5s_bytes": 37208064
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:57974"
+      ],
+      "elapsed_seconds": 13.386999458998616,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 87.05799883706813,
+      "generator_cpu_mean_percent": 18.232801214907795,
+      "recovery_noop_ms": 0.3260000012232922,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429222.1218",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "844592",
+        "heap_allocated": "6291456",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208643.36842105,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.19480365545947473,
+              "max": 0.6143057471157503,
+              "last": 0.4445490762591639
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 36718431.868312754,
+              "max": 37208064,
+              "last": 37208064
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 19746824.95473251,
+              "max": 20235648,
+              "last": 20235648
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 87.78015007997547,
+              "max": 100.28267002882012,
+              "last": 95.45444650776375
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 9681730.370370371,
+              "max": 9764864,
+              "last": 9764864
+            },
+            "footprint_bytes": {
+              "min": 262464,
+              "mean": 8195875.028806584,
+              "max": 8274560,
+              "last": 8274560
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 18.377088280247207,
+              "max": 50.074591673596316,
+              "last": 14.172023123080658
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 37208064,
+              "mean": 37208064,
+              "max": 37208064,
+              "last": 37208064
+            },
+            "footprint_bytes": {
+              "min": 20235648,
+              "mean": 20235648,
+              "max": 20235648,
+              "last": 20235648
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.1930502764945685,
+              "max": 2.7982810789091324,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 746.9933819469974,
+      "payload_mib_per_second": 46.89937811574804,
+      "receiver_peak_rss_kernel_bytes": 37208064,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/13-text64k-c100-files"
+    },
+    {
+      "label": "14-text64k-c250-files",
+      "clients_requested": 250,
+      "messages_requested": 10000,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "wire_bytes": 65834,
+        "sha256": "2b001a861cda3810b405e94efe31dd046bb1948e3efa56014d20f3388ced5bd9",
+        "attachment_bytes": 0,
+        "attachment_sha256": null
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26836,
+      "waves": [
+        {
+          "elapsed_seconds": 12.874158500002522,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 90.7233011255147,
+          "generator_cpu_mean_percent": 18.96330544632895,
+          "generator_peak_rss_kernel_bytes": 19775488,
+          "receiver_rss_before_bytes": 33062912,
+          "receiver_rss_at_completion_bytes": 41713664,
+          "receiver_rss_after_5s_bytes": 41713664
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "250",
+        "-m",
+        "10000",
+        "-F",
+        "/tmp/connect-benchmark-production-repeat/text64k.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:58153"
+      ],
+      "elapsed_seconds": 12.874158500002522,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 90.7233011255147,
+      "generator_cpu_mean_percent": 18.96330544632895,
+      "recovery_noop_ms": 0.35654100065585226,
+      "stored_files": 10000,
+      "corrupt_files": 0,
+      "total_stored_bytes": 659500000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429244.3734",
+        "accepted": "10000",
+        "bytes": "659500000",
+        "active": "0",
+        "peak_connections": "250",
+        "heap_used": "1030448",
+        "heap_allocated": "10485760",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 250,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33046528,
+              "mean": 33061187.36842105,
+              "max": 33062912,
+              "last": 33062912
+            },
+            "footprint_bytes": {
+              "min": 16287104,
+              "mean": 16287104,
+              "max": 16287104,
+              "last": 16287104
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 0.18626770353446992,
+              "max": 0.5601705323743302,
+              "last": 0.40012239224923984
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33062912,
+              "mean": 40987796.786324784,
+              "max": 41730048,
+              "last": 41713664
+            },
+            "footprint_bytes": {
+              "min": 16287104,
+              "mean": 24016220.991452992,
+              "max": 24757632,
+              "last": 24741248
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 91.39308565862162,
+              "max": 100.07764509153851,
+              "last": 89.28326233559329
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 18557050.529914528,
+              "max": 19742720,
+              "last": 19742720
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 17071225.709401708,
+              "max": 18252416,
+              "last": 18252416
+            },
+            "cpu_percent": {
+              "min": 0,
+              "mean": 19.07374559809836,
+              "max": 48.64975130656486,
+              "last": 17.756115969716234
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 41713664,
+              "mean": 41713664,
+              "max": 41713664,
+              "last": 41713664
+            },
+            "footprint_bytes": {
+              "min": 24741248,
+              "mean": 24741248,
+              "max": 24741248,
+              "last": 24741248
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.21452963191810723,
+              "max": 2.563631239444803,
+              "last": 0.36116696394700304
+            }
+          }
+        }
+      },
+      "messages_per_second": 776.7497968894853,
+      "payload_mib_per_second": 48.767610672399876,
+      "receiver_peak_rss_kernel_bytes": 41746432,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-repeat/14-text64k-c250-files"
+    },
+    {
+      "label": "00-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 26944,
+      "waves": [
+        {
+          "elapsed_seconds": 57.46603408399824,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.12223855008398,
+          "generator_cpu_mean_percent": 1.6913521447805044,
+          "generator_peak_rss_kernel_bytes": 11321344,
+          "receiver_rss_before_bytes": 33193984,
+          "receiver_rss_at_completion_bytes": 29720576,
+          "receiver_rss_after_5s_bytes": 29720576
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:60509"
+      ],
+      "elapsed_seconds": 57.46603408399824,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.12223855008398,
+      "generator_cpu_mean_percent": 1.6913521447805044,
+      "recovery_noop_ms": 0.46595800085924566,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429480.028",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "852816",
+        "heap_allocated": "8388608",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33177600,
+              "mean": 33192259.36842105,
+              "max": 33193984,
+              "last": 33193984
+            },
+            "footprint_bytes": {
+              "min": 16401728,
+              "mean": 16401728,
+              "max": 16401728,
+              "last": 16401728
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.14531569902541727,
+              "max": 0.38075055672046765,
+              "last": 0.37006253920002263
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 26509312,
+              "mean": 32739968.977099236,
+              "max": 38895616,
+              "last": 29720576
+            },
+            "footprint_bytes": {
+              "min": 16401728,
+              "mean": 20609179.847328246,
+              "max": 23364928,
+              "last": 22021440
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.28316168897067,
+              "max": 100.4894263901574,
+              "last": 73.710004529641
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 638976,
+              "mean": 9837919.75572519,
+              "max": 11321344,
+              "last": 10092544
+            },
+            "footprint_bytes": {
+              "min": 196800,
+              "mean": 9530436.946564885,
+              "max": 9831040,
+              "last": 9831040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.693221315489044,
+              "max": 99.57303058387404,
+              "last": 4.852457153288718
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 29720576,
+              "mean": 29720576,
+              "max": 29720576,
+              "last": 29720576
+            },
+            "footprint_bytes": {
+              "min": 22021440,
+              "mean": 22021440,
+              "max": 22021440,
+              "last": 22021440
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.20339713040062887,
+              "max": 0.6715893023665325,
+              "last": 0.33182217639000416
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.700791832426592,
+      "payload_mib_per_second": 11.909952296498485,
+      "receiver_peak_rss_kernel_bytes": 38895616,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/00-attachment1m-c100-files"
+    },
+    {
+      "label": "01-attachment5m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "wire_bytes": 7174900,
+        "sha256": "4b079184d84cb826cb7e088ec6697e05c1a077cd3353d8395d80894c9955440e",
+        "attachment_bytes": 5242880,
+        "attachment_sha256": "2e7cab6314e9614b6f2da12630661c3038e5592025f6534ba5823c3b340a1cb6"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 27042,
+      "waves": [
+        {
+          "elapsed_seconds": 60.207852208004624,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.06503578597506,
+          "generator_cpu_mean_percent": 1.1148113998173206,
+          "generator_peak_rss_kernel_bytes": 22659072,
+          "receiver_rss_before_bytes": 33193984,
+          "receiver_rss_at_completion_bytes": 34635776,
+          "receiver_rss_after_5s_bytes": 34635776
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:60706"
+      ],
+      "elapsed_seconds": 60.207852208004624,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.06503578597506,
+      "generator_cpu_mean_percent": 1.1148113998173206,
+      "recovery_noop_ms": 0.318958998832386,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717501600,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429547.7941",
+        "accepted": "100",
+        "bytes": "717501600",
+        "active": "0",
+        "peak_connections": "72",
+        "heap_used": "840528",
+        "heap_allocated": "4194304",
+        "heap_peak": "18546688"
+      },
+      "peak_connections_observed": 72,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33177600,
+              "mean": 33192259.36842105,
+              "max": 33193984,
+              "last": 33193984
+            },
+            "footprint_bytes": {
+              "min": 16418176,
+              "mean": 16418176,
+              "max": 16418176,
+              "last": 16418176
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.13707182678509452,
+              "max": 0.4030034153484663,
+              "last": 0.27781553261340936
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 34472249.070063695,
+              "max": 41811968,
+              "last": 34635776
+            },
+            "footprint_bytes": {
+              "min": 16418176,
+              "mean": 17501130.074613284,
+              "max": 24839552,
+              "last": 17663360
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.42674986581981,
+              "max": 102.69538504549315,
+              "last": 95.73222151361583
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 704512,
+              "mean": 21806895.286624204,
+              "max": 22626304,
+              "last": 22626304
+            },
+            "footprint_bytes": {
+              "min": 262464,
+              "mean": 20329338.584167425,
+              "max": 21152448,
+              "last": 21152448
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.117306269746637,
+              "max": 76.15280552791155,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34635776,
+              "mean": 34635776,
+              "max": 34635776,
+              "last": 34635776
+            },
+            "footprint_bytes": {
+              "min": 17663360,
+              "mean": 17663360,
+              "max": 17663360,
+              "last": 17663360
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.1924193793805288,
+              "max": 4.008196072673872,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 1.6609129263492481,
+      "payload_mib_per_second": 11.364826350463124,
+      "receiver_peak_rss_kernel_bytes": 48988160,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/01-attachment5m-c100-files"
+    },
+    {
+      "label": "02-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 27091,
+      "waves": [
+        {
+          "elapsed_seconds": 62.9404741670005,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 94.03020471581199,
+          "generator_cpu_mean_percent": 1.6418814978388143,
+          "generator_peak_rss_kernel_bytes": 11321344,
+          "receiver_rss_before_bytes": 33161216,
+          "receiver_rss_at_completion_bytes": 28606464,
+          "receiver_rss_after_5s_bytes": 28606464
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:60938"
+      ],
+      "elapsed_seconds": 62.9404741670005,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 94.03020471581199,
+      "generator_cpu_mean_percent": 1.6418814978388143,
+      "recovery_noop_ms": 0.30574999982491136,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429617.9715",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "852816",
+        "heap_allocated": "4194304",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33144832,
+              "mean": 33159491.36842105,
+              "max": 33161216,
+              "last": 33161216
+            },
+            "footprint_bytes": {
+              "min": 16385408,
+              "mean": 16385408,
+              "max": 16385408,
+              "last": 16385408
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.15540154207512089,
+              "max": 0.4185059367504366,
+              "last": 0.37480055788179567
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 28606464,
+              "mean": 33409081.286713287,
+              "max": 38961152,
+              "last": 28606464
+            },
+            "footprint_bytes": {
+              "min": 16385408,
+              "mean": 19110737.454545453,
+              "max": 21988736,
+              "last": 18466176
+            },
+            "cpu_percent": {
+              "min": 0.2123179666958505,
+              "mean": 94.71084335251113,
+              "max": 103.23245672076605,
+              "last": 77.97672092269207
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 9984358.041958041,
+              "max": 11321344,
+              "last": 9846784
+            },
+            "footprint_bytes": {
+              "min": 180416,
+              "mean": 9325054.713286713,
+              "max": 9831040,
+              "last": 9831040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.653172223815274,
+              "max": 82.6152563518975,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 28606464,
+              "mean": 28606464,
+              "max": 28606464,
+              "last": 28606464
+            },
+            "footprint_bytes": {
+              "min": 18466176,
+              "mean": 18466176,
+              "max": 18466176,
+              "last": 18466176
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.8803298972433515,
+              "max": 62.87645436151815,
+              "last": 0.4313583881398936
+            }
+          }
+        }
+      },
+      "messages_per_second": 7.944013873701454,
+      "payload_mib_per_second": 10.874047799408112,
+      "receiver_peak_rss_kernel_bytes": 40402944,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/02-attachment1m-c100-files"
+    },
+    {
+      "label": "03-attachment5m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "wire_bytes": 7174900,
+        "sha256": "4b079184d84cb826cb7e088ec6697e05c1a077cd3353d8395d80894c9955440e",
+        "attachment_bytes": 5242880,
+        "attachment_sha256": "2e7cab6314e9614b6f2da12630661c3038e5592025f6534ba5823c3b340a1cb6"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 27562,
+      "waves": [
+        {
+          "elapsed_seconds": 62.455547249999654,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 96.58668823582147,
+          "generator_cpu_mean_percent": 1.099668532645839,
+          "generator_peak_rss_kernel_bytes": 21725184,
+          "receiver_rss_before_bytes": 33243136,
+          "receiver_rss_at_completion_bytes": 34275328,
+          "receiver_rss_after_5s_bytes": 34275328
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:61193"
+      ],
+      "elapsed_seconds": 62.455547249999654,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 96.58668823582147,
+      "generator_cpu_mean_percent": 1.099668532645839,
+      "recovery_noop_ms": 0.4527500059339218,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717501600,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429687.7663",
+        "accepted": "100",
+        "bytes": "717501600",
+        "active": "0",
+        "peak_connections": "58",
+        "heap_used": "815440",
+        "heap_allocated": "4194304",
+        "heap_peak": "18546688"
+      },
+      "peak_connections_observed": 58,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33226752,
+              "mean": 33241411.36842105,
+              "max": 33243136,
+              "last": 33243136
+            },
+            "footprint_bytes": {
+              "min": 16450880,
+              "mean": 16450880,
+              "max": 16450880,
+              "last": 16450880
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.16366943589678834,
+              "max": 0.464330367674921,
+              "last": 0.17144350583553128
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33243136,
+              "mean": 34273993.751313485,
+              "max": 47251456,
+              "last": 41451520
+            },
+            "footprint_bytes": {
+              "min": 16450880,
+              "mean": 17286449.65323993,
+              "max": 30262592,
+              "last": 24462656
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 96.8707686358162,
+              "max": 101.61343114538687,
+              "last": 94.56837834608017
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 21306129.485113837,
+              "max": 21692416,
+              "last": 21692416
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 19825975.481611207,
+              "max": 20218560,
+              "last": 20218560
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.1007599863236226,
+              "max": 79.23870982823327,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34275328,
+              "mean": 34275328,
+              "max": 34275328,
+              "last": 34275328
+            },
+            "footprint_bytes": {
+              "min": 17286464,
+              "mean": 17286464,
+              "max": 17286464,
+              "last": 17286464
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.20108062572555452,
+              "max": 5.647546599531354,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 1.6011388003649356,
+      "payload_mib_per_second": 10.955820826280952,
+      "receiver_peak_rss_kernel_bytes": 48627712,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/03-attachment5m-c100-files"
+    },
+    {
+      "label": "04-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 27638,
+      "waves": [
+        {
+          "elapsed_seconds": 60.0778877499979,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 96.7197933402744,
+          "generator_cpu_mean_percent": 1.6594874376222304,
+          "generator_peak_rss_kernel_bytes": 11354112,
+          "receiver_rss_before_bytes": 33193984,
+          "receiver_rss_at_completion_bytes": 39043072,
+          "receiver_rss_after_5s_bytes": 39043072
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:61374"
+      ],
+      "elapsed_seconds": 60.0778877499979,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 96.7197933402744,
+      "generator_cpu_mean_percent": 1.6594874376222304,
+      "recovery_noop_ms": 0.2597919956315309,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429755.002",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "852816",
+        "heap_allocated": "8388608",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33177600,
+              "mean": 33192259.36842105,
+              "max": 33193984,
+              "last": 33193984
+            },
+            "footprint_bytes": {
+              "min": 16418176,
+              "mean": 16418176,
+              "max": 16418176,
+              "last": 16418176
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.17094742434913837,
+              "max": 0.5333109566918899,
+              "last": 0.4831488602776021
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 37191322.20564149,
+              "max": 39698432,
+              "last": 39043072
+            },
+            "footprint_bytes": {
+              "min": 16418176,
+              "mean": 20219755.96724295,
+              "max": 22726016,
+              "last": 22070656
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 96.9663260574054,
+              "max": 101.30431990664204,
+              "last": 88.70594350996868
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 11048809.055505004,
+              "max": 11321344,
+              "last": 11321344
+            },
+            "footprint_bytes": {
+              "min": 180416,
+              "mean": 9559458.766151046,
+              "max": 9831040,
+              "last": 9831040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.6676918056707561,
+              "max": 99.53021596810979,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 39043072,
+              "mean": 39043072,
+              "max": 39043072,
+              "last": 39043072
+            },
+            "footprint_bytes": {
+              "min": 22070656,
+              "mean": 22070656,
+              "max": 22070656,
+              "last": 22070656
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.41498608502326073,
+              "max": 25.39870061551152,
+              "last": 0.21248939183462687
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.322529614900075,
+      "payload_mib_per_second": 11.392173564048095,
+      "receiver_peak_rss_kernel_bytes": 41140224,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/04-attachment1m-c100-files"
+    },
+    {
+      "label": "05-attachment5m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "wire_bytes": 7174900,
+        "sha256": "4b079184d84cb826cb7e088ec6697e05c1a077cd3353d8395d80894c9955440e",
+        "attachment_bytes": 5242880,
+        "attachment_sha256": "2e7cab6314e9614b6f2da12630661c3038e5592025f6534ba5823c3b340a1cb6"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 27702,
+      "waves": [
+        {
+          "elapsed_seconds": 60.78328299999703,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 96.36174301137402,
+          "generator_cpu_mean_percent": 1.114615674839467,
+          "generator_peak_rss_kernel_bytes": 21856256,
+          "receiver_rss_before_bytes": 33275904,
+          "receiver_rss_at_completion_bytes": 34406400,
+          "receiver_rss_after_5s_bytes": 34406400
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment5m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:61583"
+      ],
+      "elapsed_seconds": 60.78328299999703,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 96.36174301137402,
+      "generator_cpu_mean_percent": 1.114615674839467,
+      "recovery_noop_ms": 0.3775829973164946,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717501600,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794429823.1834",
+        "accepted": "100",
+        "bytes": "717501600",
+        "active": "0",
+        "peak_connections": "60",
+        "heap_used": "815440",
+        "heap_allocated": "4194304",
+        "heap_peak": "18546688"
+      },
+      "peak_connections_observed": 60,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33259520,
+              "mean": 33274179.36842105,
+              "max": 33275904,
+              "last": 33275904
+            },
+            "footprint_bytes": {
+              "min": 16483648,
+              "mean": 16483648,
+              "max": 16483648,
+              "last": 16483648
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.20654391813695744,
+              "max": 0.7300434109335462,
+              "last": 0.3021416210410367
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33275904,
+              "mean": 34330894.97749775,
+              "max": 47693824,
+              "last": 34406400
+            },
+            "footprint_bytes": {
+              "min": 16483648,
+              "mean": 17343240.237623762,
+              "max": 30704960,
+              "last": 17417536
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 96.5363775079441,
+              "max": 101.98892880317752,
+              "last": 92.22310106448599
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 638976,
+              "mean": 21291620.00360036,
+              "max": 21823488,
+              "last": 21823488
+            },
+            "footprint_bytes": {
+              "min": 196800,
+              "mean": 19164073.360936094,
+              "max": 20349632,
+              "last": 18694848
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.1166490980085888,
+              "max": 78.33072682798372,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34406400,
+              "mean": 34406400,
+              "max": 34406400,
+              "last": 34406400
+            },
+            "footprint_bytes": {
+              "min": 17417536,
+              "mean": 17417536,
+              "max": 17417536,
+              "last": 17417536
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.13824300779133933,
+              "max": 0.6205802967357121,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 1.6451891879549332,
+      "payload_mib_per_second": 11.257236389787531,
+      "receiver_peak_rss_kernel_bytes": 48758784,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-production-attachments/05-attachment5m-c100-files"
+    },
+    {
+      "label": "00-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 30946,
+      "waves": [
+        {
+          "elapsed_seconds": 58.04766437500075,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.64511405172726,
+          "generator_cpu_mean_percent": 1.6482558089142543,
+          "generator_peak_rss_kernel_bytes": 11337728,
+          "receiver_rss_before_bytes": 33128448,
+          "receiver_rss_at_completion_bytes": 37502976,
+          "receiver_rss_after_5s_bytes": 37502976
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:49822"
+      ],
+      "elapsed_seconds": 58.04766437500075,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.64511405172726,
+      "generator_cpu_mean_percent": 1.6482558089142543,
+      "recovery_noop_ms": 0.2890410032705404,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794431797.9645",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "852784",
+        "heap_allocated": "6291456",
+        "heap_peak": "10485760"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33112064,
+              "mean": 33126627.555555556,
+              "max": 33128448,
+              "last": 33128448
+            },
+            "footprint_bytes": {
+              "min": 16336192,
+              "mean": 16336192,
+              "max": 16336192,
+              "last": 16336192
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.18191067891510498,
+              "max": 0.5016928158022288,
+              "last": 0.30273010865506905
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33128448,
+              "mean": 37073556.916752316,
+              "max": 40206336,
+              "last": 38944768
+            },
+            "footprint_bytes": {
+              "min": 16336192,
+              "mean": 20086326.2651593,
+              "max": 23217472,
+              "last": 21955904
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.66593487767256,
+              "max": 100.06210194019883,
+              "last": 86.8785683454544
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 11104209.69373073,
+              "max": 11304960,
+              "last": 11304960
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 9614982.90647482,
+              "max": 9814656,
+              "last": 9814656
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.6651919539765525,
+              "max": 95.29016918621075,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 37502976,
+              "mean": 37502976,
+              "max": 37502976,
+              "last": 37502976
+            },
+            "footprint_bytes": {
+              "min": 20514112,
+              "mean": 20514112,
+              "max": 20514112,
+              "last": 20514112
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.24687407082539625,
+              "max": 3.556570541866084,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.613610993370713,
+      "payload_mib_per_second": 11.790616073506165,
+      "receiver_peak_rss_kernel_bytes": 40566784,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/00-attachment1m-c100-files"
+    },
+    {
+      "label": "01-attachment5m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment5m.eml",
+        "wire_bytes": 7174900,
+        "sha256": "4b079184d84cb826cb7e088ec6697e05c1a077cd3353d8395d80894c9955440e",
+        "attachment_bytes": 5242880,
+        "attachment_sha256": "2e7cab6314e9614b6f2da12630661c3038e5592025f6534ba5823c3b340a1cb6"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 31023,
+      "waves": [
+        {
+          "elapsed_seconds": 60.21218987499742,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.83692595685139,
+          "generator_cpu_mean_percent": 1.1213941917770665,
+          "generator_peak_rss_kernel_bytes": 22855680,
+          "receiver_rss_before_bytes": 33275904,
+          "receiver_rss_at_completion_bytes": 34734080,
+          "receiver_rss_after_5s_bytes": 34734080
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment5m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:50239"
+      ],
+      "elapsed_seconds": 60.21218987499742,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.83692595685139,
+      "generator_cpu_mean_percent": 1.1213941917770665,
+      "recovery_noop_ms": 0.4758750001201406,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717501600,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794431865.8453",
+        "accepted": "100",
+        "bytes": "717501600",
+        "active": "0",
+        "peak_connections": "75",
+        "heap_used": "846128",
+        "heap_allocated": "4194304",
+        "heap_peak": "18546688"
+      },
+      "peak_connections_observed": 75,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33259520,
+              "mean": 33274083.555555556,
+              "max": 33275904,
+              "last": 33275904
+            },
+            "footprint_bytes": {
+              "min": 16483648,
+              "mean": 16483648,
+              "max": 16483648,
+              "last": 16483648
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.15195367518718725,
+              "max": 0.54508263472174,
+              "last": 0.0
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33275904,
+              "mean": 34599217.064548165,
+              "max": 48807936,
+              "last": 34734080
+            },
+            "footprint_bytes": {
+              "min": 16483648,
+              "mean": 17611687.21350546,
+              "max": 31819072,
+              "last": 17745216
+            },
+            "cpu_percent": {
+              "min": 0.25782724176176597,
+              "mean": 97.86330892303567,
+              "max": 102.67910911761918,
+              "last": 99.9975712182715
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 688128,
+              "mean": 21962695.054617677,
+              "max": 22822912,
+              "last": 22822912
+            },
+            "footprint_bytes": {
+              "min": 262464,
+              "mean": 20485616.87388282,
+              "max": 21349056,
+              "last": 21349056
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.11794913324125,
+              "max": 85.98334931070461,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34734080,
+              "mean": 34734080,
+              "max": 34734080,
+              "last": 34734080
+            },
+            "footprint_bytes": {
+              "min": 17745216,
+              "mean": 17745216,
+              "max": 17745216,
+              "last": 17745216
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.9816952523247303,
+              "max": 67.3835215984945,
+              "last": 0.5041833938657535
+            }
+          }
+        }
+      },
+      "messages_per_second": 1.6607932747107097,
+      "payload_mib_per_second": 11.36400763199031,
+      "receiver_peak_rss_kernel_bytes": 49086464,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/01-attachment5m-c100-files"
+    },
+    {
+      "label": "02-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 31076,
+      "waves": [
+        {
+          "elapsed_seconds": 58.18881025000155,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 98.78552194090467,
+          "generator_cpu_mean_percent": 1.5791850633343643,
+          "generator_peak_rss_kernel_bytes": 11354112,
+          "receiver_rss_before_bytes": 33161216,
+          "receiver_rss_at_completion_bytes": 35454976,
+          "receiver_rss_after_5s_bytes": 35454976
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:50654"
+      ],
+      "elapsed_seconds": 58.18881025000155,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 98.78552194090467,
+      "generator_cpu_mean_percent": 1.5791850633343643,
+      "recovery_noop_ms": 0.6851250000181608,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794431931.1783",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "100",
+        "heap_used": "852784",
+        "heap_allocated": "4194304",
+        "heap_peak": "8388608"
+      },
+      "peak_connections_observed": 100,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33144832,
+              "mean": 33158485.333333332,
+              "max": 33161216,
+              "last": 33161216
+            },
+            "footprint_bytes": {
+              "min": 16385408,
+              "mean": 16385408,
+              "max": 16385408,
+              "last": 16385408
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.1775799175351381,
+              "max": 0.5564559585344755,
+              "last": 0.36244184105088445
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33161216,
+              "mean": 35902475.52917093,
+              "max": 38895616,
+              "last": 35454976
+            },
+            "footprint_bytes": {
+              "min": 16385408,
+              "mean": 18931350.79631525,
+              "max": 21923200,
+              "last": 18482560
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 98.75248800505372,
+              "max": 102.70427496955654,
+              "last": 99.80880958781978
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 671744,
+              "mean": 10771599.59058342,
+              "max": 11321344,
+              "last": 11321344
+            },
+            "footprint_bytes": {
+              "min": 229568,
+              "mean": 9282368.393039918,
+              "max": 9831040,
+              "last": 9831040
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.5818815949877,
+              "max": 89.44971028296708,
+              "last": 0.5026557500661732
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 35454976,
+              "mean": 35454976,
+              "max": 35454976,
+              "last": 35454976
+            },
+            "footprint_bytes": {
+              "min": 18482560,
+              "mean": 18482560,
+              "max": 18482560,
+              "last": 18482560
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.6241031555338141,
+              "max": 34.50490294933944,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.592717360121428,
+      "payload_mib_per_second": 11.762016127651567,
+      "receiver_peak_rss_kernel_bytes": 38895616,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/02-attachment1m-c100-files"
+    },
+    {
+      "label": "03-attachment5m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment5m.eml",
+        "wire_bytes": 7174900,
+        "sha256": "4b079184d84cb826cb7e088ec6697e05c1a077cd3353d8395d80894c9955440e",
+        "attachment_bytes": 5242880,
+        "attachment_sha256": "2e7cab6314e9614b6f2da12630661c3038e5592025f6534ba5823c3b340a1cb6"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 31110,
+      "waves": [
+        {
+          "elapsed_seconds": 59.33685620799952,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 98.45219442851267,
+          "generator_cpu_mean_percent": 1.0860888850277817,
+          "generator_peak_rss_kernel_bytes": 22446080,
+          "receiver_rss_before_bytes": 33226752,
+          "receiver_rss_at_completion_bytes": 34570240,
+          "receiver_rss_after_5s_bytes": 34570240
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment5m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51061"
+      ],
+      "elapsed_seconds": 59.33685620799952,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 98.45219442851267,
+      "generator_cpu_mean_percent": 1.0860888850277817,
+      "recovery_noop_ms": 0.42283400398446247,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717501600,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794431997.7573",
+        "accepted": "100",
+        "bytes": "717501600",
+        "active": "0",
+        "peak_connections": "69",
+        "heap_used": "840496",
+        "heap_allocated": "4194304",
+        "heap_peak": "18546688"
+      },
+      "peak_connections_observed": 69,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 33224931.555555556,
+              "max": 33226752,
+              "last": 33226752
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 16450944,
+              "max": 16450944,
+              "last": 16450944
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.1787989952915689,
+              "max": 0.4497850432681726,
+              "last": 0.31589016106074885
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33226752,
+              "mean": 34389373.167002015,
+              "max": 45006848,
+              "last": 34570240
+            },
+            "footprint_bytes": {
+              "min": 16450944,
+              "mean": 17418226.350100603,
+              "max": 28034432,
+              "last": 17597824
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 98.43132048970894,
+              "max": 101.51107241395641,
+              "last": 100.00520300482447
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 21600655.71026157,
+              "max": 22413312,
+              "last": 22413312
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 20122724.507042255,
+              "max": 20939456,
+              "last": 20939456
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.0812991410816397,
+              "max": 72.45071320057588,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34570240,
+              "mean": 34570240,
+              "max": 34570240,
+              "last": 34570240
+            },
+            "footprint_bytes": {
+              "min": 17597824,
+              "mean": 17597824,
+              "max": 17597824,
+              "last": 17597824
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.5023708870587692,
+              "max": 25.706232154482816,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 1.6852931953364672,
+      "payload_mib_per_second": 11.531648776263827,
+      "receiver_peak_rss_kernel_bytes": 48922624,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/03-attachment5m-c100-files"
+    },
+    {
+      "label": "04-attachment1m-c20-fsync",
+      "clients_requested": 20,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "fsync",
+      "status": "passed",
+      "receiver_pid": 31178,
+      "waves": [
+        {
+          "elapsed_seconds": 11.52075620800315,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.00713982272889,
+          "generator_cpu_mean_percent": 1.7660819856482841,
+          "generator_peak_rss_kernel_bytes": 6029312,
+          "receiver_rss_before_bytes": 33144832,
+          "receiver_rss_at_completion_bytes": 35143680,
+          "receiver_rss_after_5s_bytes": 35143680
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51455"
+      ],
+      "elapsed_seconds": 11.52075620800315,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.00713982272889,
+      "generator_cpu_mean_percent": 1.7660819856482841,
+      "recovery_noop_ms": 0.5055419969721697,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 143544400,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432015.7774",
+        "accepted": "100",
+        "bytes": "143544400",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "765616",
+        "heap_allocated": "4194304",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33128448,
+              "mean": 33143011.555555556,
+              "max": 33144832,
+              "last": 33144832
+            },
+            "footprint_bytes": {
+              "min": 16352576,
+              "mean": 16352576,
+              "max": 16352576,
+              "last": 16352576
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.17893888613581077,
+              "max": 0.46765256605076766,
+              "last": 0.46765256605076766
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33144832,
+              "mean": 35072000,
+              "max": 36601856,
+              "last": 35143680
+            },
+            "footprint_bytes": {
+              "min": 16352576,
+              "mean": 18092266.666666668,
+              "max": 19612992,
+              "last": 18154816
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.07315693238759,
+              "max": 100.01400656629484,
+              "last": 89.22888396000667
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 622592,
+              "mean": 5968725.333333333,
+              "max": 6029312,
+              "last": 6029312
+            },
+            "footprint_bytes": {
+              "min": 0,
+              "mean": 4460239.666666667,
+              "max": 4506240,
+              "last": 0
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.7644135920064314,
+              "max": 45.37560655613628,
+              "last": 1.311020114737297
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 35143680,
+              "mean": 35143680,
+              "max": 35143680,
+              "last": 35143680
+            },
+            "footprint_bytes": {
+              "min": 18154816,
+              "mean": 18154816,
+              "max": 18154816,
+              "last": 18154816
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.21695338105425468,
+              "max": 0.6447925913197111,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.679985774764749,
+      "payload_mib_per_second": 11.881472227212464,
+      "receiver_peak_rss_kernel_bytes": 36601856,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/04-attachment1m-c20-fsync"
+    },
+    {
+      "label": "05-attachment1m-c20-fsync",
+      "clients_requested": 20,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "fsync",
+      "status": "passed",
+      "receiver_pid": 31182,
+      "waves": [
+        {
+          "elapsed_seconds": 11.311204082994664,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.62433816927896,
+          "generator_cpu_mean_percent": 1.8051482273843111,
+          "generator_peak_rss_kernel_bytes": 6029312,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 35028992,
+          "receiver_rss_after_5s_bytes": 35028992
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51554"
+      ],
+      "elapsed_seconds": 11.311204082994664,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.62433816927896,
+      "generator_cpu_mean_percent": 1.8051482273843111,
+      "recovery_noop_ms": 0.5199170045671053,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 143544400,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432033.4179",
+        "accepted": "100",
+        "bytes": "143544400",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "759984",
+        "heap_allocated": "4194304",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208547.555555556,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.165105902350511,
+              "max": 0.44854339164746015,
+              "last": 0.0
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 35032892.952380955,
+              "max": 36487168,
+              "last": 35028992
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 18065851.597883597,
+              "max": 19514752,
+              "last": 18056576
+            },
+            "cpu_percent": {
+              "min": 0.30145981641133124,
+              "mean": 97.47466851611156,
+              "max": 100.09289493374767,
+              "last": 92.61899019708432
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 753664,
+              "mean": 5968803.894179895,
+              "max": 5996544,
+              "last": 5996544
+            },
+            "footprint_bytes": {
+              "min": 311616,
+              "mean": 4484046.222222222,
+              "max": 4506240,
+              "last": 4506240
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.7918337743787827,
+              "max": 50.10106867670857,
+              "last": 0.4372211918072879
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 35028992,
+              "mean": 35028992,
+              "max": 35028992,
+              "last": 35028992
+            },
+            "footprint_bytes": {
+              "min": 18056576,
+              "mean": 18056576,
+              "max": 18056576,
+              "last": 18056576
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.6477118974351456,
+              "max": 37.213415009548086,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.840791773029773,
+      "payload_mib_per_second": 12.10158917808464,
+      "receiver_peak_rss_kernel_bytes": 36487168,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/05-attachment1m-c20-fsync"
+    },
+    {
+      "label": "06-attachment1m-c20-fsync",
+      "clients_requested": 20,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "fsync",
+      "status": "passed",
+      "receiver_pid": 31191,
+      "waves": [
+        {
+          "elapsed_seconds": 11.445467292003741,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.9134272612537,
+          "generator_cpu_mean_percent": 1.7224460563329838,
+          "generator_peak_rss_kernel_bytes": 6029312,
+          "receiver_rss_before_bytes": 33112064,
+          "receiver_rss_at_completion_bytes": 34816000,
+          "receiver_rss_after_5s_bytes": 34816000
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51652"
+      ],
+      "elapsed_seconds": 11.445467292003741,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.9134272612537,
+      "generator_cpu_mean_percent": 1.7224460563329838,
+      "recovery_noop_ms": 0.48291699931723997,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 143544400,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432051.3159",
+        "accepted": "100",
+        "bytes": "143544400",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "765616",
+        "heap_allocated": "4194304",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33095680,
+              "mean": 33110243.555555556,
+              "max": 33112064,
+              "last": 33112064
+            },
+            "footprint_bytes": {
+              "min": 16319808,
+              "mean": 16319808,
+              "max": 16319808,
+              "last": 16319808
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.15799605407791273,
+              "max": 0.43327856693222017,
+              "last": 0.0
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33112064,
+              "mean": 34726314.666666664,
+              "max": 36274176,
+              "last": 34816000
+            },
+            "footprint_bytes": {
+              "min": 16319808,
+              "mean": 17747008,
+              "max": 19285312,
+              "last": 17827136
+            },
+            "cpu_percent": {
+              "min": 0.22257775053187018,
+              "mean": 97.70312832777289,
+              "max": 100.04968158268028,
+              "last": 70.53066030240092
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 688128,
+              "mean": 5968896,
+              "max": 5996544,
+              "last": 5996544
+            },
+            "footprint_bytes": {
+              "min": 245952,
+              "mean": 4484051,
+              "max": 4506240,
+              "last": 4506240
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.6999642384050522,
+              "max": 47.5854294981335,
+              "last": 0.0
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 34816000,
+              "mean": 34816000,
+              "max": 34816000,
+              "last": 34816000
+            },
+            "footprint_bytes": {
+              "min": 17827136,
+              "mean": 17827136,
+              "max": 17827136,
+              "last": 17827136
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.7870892878145047,
+              "max": 53.140122519406745,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.737083200601514,
+      "payload_mib_per_second": 11.959629207756969,
+      "receiver_peak_rss_kernel_bytes": 36274176,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/06-attachment1m-c20-fsync"
+    },
+    {
+      "label": "07-attachment1m-c20-fsync",
+      "clients_requested": 20,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "fsync",
+      "status": "passed",
+      "receiver_pid": 31211,
+      "waves": [
+        {
+          "elapsed_seconds": 11.214622542000143,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.90194454202725,
+          "generator_cpu_mean_percent": 1.7125855041550586,
+          "generator_peak_rss_kernel_bytes": 6029312,
+          "receiver_rss_before_bytes": 33193984,
+          "receiver_rss_at_completion_bytes": 35012608,
+          "receiver_rss_after_5s_bytes": 35012608
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51755"
+      ],
+      "elapsed_seconds": 11.214622542000143,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.90194454202725,
+      "generator_cpu_mean_percent": 1.7125855041550586,
+      "recovery_noop_ms": 0.48266700468957424,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 143544400,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432068.8478",
+        "accepted": "100",
+        "bytes": "143544400",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "759984",
+        "heap_allocated": "4194304",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33177600,
+              "mean": 33192163.555555556,
+              "max": 33193984,
+              "last": 33193984
+            },
+            "footprint_bytes": {
+              "min": 16401728,
+              "mean": 16401728,
+              "max": 16401728,
+              "last": 16401728
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.1529282148159554,
+              "max": 0.41501780814616157,
+              "last": 0.35677857746164315
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 35122154.212765954,
+              "max": 36470784,
+              "last": 35012608
+            },
+            "footprint_bytes": {
+              "min": 16401728,
+              "mean": 18139129.19148936,
+              "max": 19481920,
+              "last": 18023744
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.63676987791516,
+              "max": 100.29297445194747,
+              "last": 98.4329461341468
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 5960464.340425532,
+              "max": 5996544,
+              "last": 5996544
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 4475735.489361702,
+              "max": 4506240,
+              "last": 4506240
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.7083124230392897,
+              "max": 35.2679450152204,
+              "last": 0.18011157622518928
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 35012608,
+              "mean": 35012608,
+              "max": 35012608,
+              "last": 35012608
+            },
+            "footprint_bytes": {
+              "min": 18023744,
+              "mean": 18023744,
+              "max": 18023744,
+              "last": 18023744
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.9111150016246347,
+              "max": 58.53136742207774,
+              "last": 0.39353636455436025
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.916929626965837,
+      "payload_mib_per_second": 12.205809371579763,
+      "receiver_peak_rss_kernel_bytes": 36470784,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/07-attachment1m-c20-fsync"
+    },
+    {
+      "label": "08-attachment1m-c20-fsync",
+      "clients_requested": 20,
+      "messages_requested": 100,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "fsync",
+      "status": "passed",
+      "receiver_pid": 31216,
+      "waves": [
+        {
+          "elapsed_seconds": 11.438163292004901,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.96783733771278,
+          "generator_cpu_mean_percent": 1.7826113755739224,
+          "generator_peak_rss_kernel_bytes": 6012928,
+          "receiver_rss_before_bytes": 33292288,
+          "receiver_rss_at_completion_bytes": 35110912,
+          "receiver_rss_after_5s_bytes": 35110912
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "20",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-completion-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51856"
+      ],
+      "elapsed_seconds": 11.438163292004901,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 97.96783733771278,
+      "generator_cpu_mean_percent": 1.7826113755739224,
+      "recovery_noop_ms": 0.7264170053531416,
+      "stored_files": 100,
+      "corrupt_files": 0,
+      "total_stored_bytes": 143544400,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432086.6657",
+        "accepted": "100",
+        "bytes": "143544400",
+        "active": "0",
+        "peak_connections": "20",
+        "heap_used": "765616",
+        "heap_allocated": "4194304",
+        "heap_peak": "6291456"
+      },
+      "peak_connections_observed": 20,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33275904,
+              "mean": 33290467.555555556,
+              "max": 33292288,
+              "last": 33292288
+            },
+            "footprint_bytes": {
+              "min": 16500032,
+              "mean": 16500032,
+              "max": 16500032,
+              "last": 16500032
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.18479865960514635,
+              "max": 0.44281768739456356,
+              "last": 0.44281768739456356
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33292288,
+              "mean": 35131756.56544503,
+              "max": 36569088,
+              "last": 35110912
+            },
+            "footprint_bytes": {
+              "min": 16500032,
+              "mean": 18150355.434554975,
+              "max": 19580224,
+              "last": 18122048
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 97.97182734916689,
+              "max": 100.01241255699178,
+              "last": 96.41780780095604
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 655360,
+              "mean": 5952281.4659685865,
+              "max": 5980160,
+              "last": 5980160
+            },
+            "footprint_bytes": {
+              "min": 213184,
+              "mean": 4467465.047120418,
+              "max": 4489856,
+              "last": 4489856
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.7824530547845374,
+              "max": 49.6922909431292,
+              "last": 0.5554881379182907
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 35110912,
+              "mean": 35110912,
+              "max": 35110912,
+              "last": 35110912
+            },
+            "footprint_bytes": {
+              "min": 18122048,
+              "mean": 18122048,
+              "max": 18122048,
+              "last": 18122048
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.30402679304997404,
+              "max": 9.947170969214577,
+              "last": 0.41526351391699823
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.742662387928878,
+      "payload_mib_per_second": 11.967266197148493,
+      "receiver_peak_rss_kernel_bytes": 36585472,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-completion-20261112/08-attachment1m-c20-fsync"
+    },
+    {
+      "label": "00-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-soak-20261112/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "passed",
+      "receiver_pid": 31234,
+      "waves": [
+        {
+          "elapsed_seconds": 11.627269000004162,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.76164369864152,
+          "generator_cpu_mean_percent": 1.7448981355804822,
+          "generator_peak_rss_kernel_bytes": 7405568,
+          "receiver_rss_before_bytes": 33210368,
+          "receiver_rss_at_completion_bytes": 36634624,
+          "receiver_rss_after_5s_bytes": 36634624
+        },
+        {
+          "elapsed_seconds": 11.35023899999942,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 98.97759715309878,
+          "generator_cpu_mean_percent": 1.712175400007083,
+          "generator_peak_rss_kernel_bytes": 8060928,
+          "receiver_rss_before_bytes": 36634624,
+          "receiver_rss_at_completion_bytes": 36814848,
+          "receiver_rss_after_5s_bytes": 36814848
+        },
+        {
+          "elapsed_seconds": 11.611495083998307,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 98.28799357108126,
+          "generator_cpu_mean_percent": 1.6894465233020683,
+          "generator_peak_rss_kernel_bytes": 8192000,
+          "receiver_rss_before_bytes": 36814848,
+          "receiver_rss_at_completion_bytes": 36880384,
+          "receiver_rss_after_5s_bytes": 36880384
+        },
+        {
+          "elapsed_seconds": 11.883352042001206,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 98.01611356934801,
+          "generator_cpu_mean_percent": 1.6703367812250145,
+          "generator_peak_rss_kernel_bytes": 8192000,
+          "receiver_rss_before_bytes": 36880384,
+          "receiver_rss_at_completion_bytes": 36880384,
+          "receiver_rss_after_5s_bytes": 36880384
+        },
+        {
+          "elapsed_seconds": 11.82663662500272,
+          "generator_exit_code": 0,
+          "receiver_cpu_mean_percent": 97.87432309533739,
+          "generator_cpu_mean_percent": 1.6307510420356357,
+          "generator_peak_rss_kernel_bytes": 7553024,
+          "receiver_rss_before_bytes": 36880384,
+          "receiver_rss_at_completion_bytes": 36880384,
+          "receiver_rss_after_5s_bytes": 36880384
+        }
+      ],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "100",
+        "-F",
+        "/tmp/connect-benchmark-soak-20261112/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:51958"
+      ],
+      "elapsed_seconds": 58.298991751005815,
+      "generator_exit_code": 0,
+      "receiver_cpu_mean_percent": 98.17793982805748,
+      "generator_cpu_mean_percent": 1.6891286974667283,
+      "recovery_noop_ms": 0.4322500026319176,
+      "stored_files": 500,
+      "corrupt_files": 0,
+      "total_stored_bytes": 717722000,
+      "messages_missing": 0,
+      "php_final": {
+        "time": "1794432172.5477",
+        "accepted": "500",
+        "bytes": "717722000",
+        "active": "0",
+        "peak_connections": "52",
+        "heap_used": "800560",
+        "heap_allocated": "6291456",
+        "heap_peak": "8388608"
+      },
+      "peak_connections_observed": 52,
+      "resources": {
+        "baseline": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33193984,
+              "mean": 33208547.555555556,
+              "max": 33210368,
+              "last": 33210368
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 16434560,
+              "max": 16434560,
+              "last": 16434560
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.2623276655800874,
+              "max": 0.6691887745580822,
+              "last": 0.6102124094946281
+            }
+          }
+        },
+        "load": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 33210368,
+              "mean": 36624170.40490798,
+              "max": 36880384,
+              "last": 36880384
+            },
+            "footprint_bytes": {
+              "min": 16434560,
+              "mean": 19641401.325153373,
+              "max": 19907968,
+              "last": 19875200
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 98.06710171941116,
+              "max": 101.06731430621839,
+              "last": 94.92120425344051
+            }
+          },
+          "generator": {
+            "rss_bytes": {
+              "min": 638976,
+              "mean": 7590834.519427403,
+              "max": 8159232,
+              "last": 7520256
+            },
+            "footprint_bytes": {
+              "min": 196800,
+              "mean": 6105889.047034765,
+              "max": 6668928,
+              "last": 6029952
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 1.6788749578104083,
+              "max": 51.068368621240495,
+              "last": 0.4926726615118616
+            }
+          }
+        },
+        "recovery": {
+          "receiver": {
+            "rss_bytes": {
+              "min": 36634624,
+              "mean": 36818546.41986456,
+              "max": 36880384,
+              "last": 36880384
+            },
+            "footprint_bytes": {
+              "min": 19662208,
+              "mean": 19832964.045146726,
+              "max": 19907968,
+              "last": 19875200
+            },
+            "cpu_percent": {
+              "min": 0.0,
+              "mean": 0.6210556550368633,
+              "max": 89.50263756059528,
+              "last": 0.0
+            }
+          }
+        }
+      },
+      "messages_per_second": 8.576477653944567,
+      "payload_mib_per_second": 11.739786642151783,
+      "receiver_peak_rss_kernel_bytes": 38322176,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "directory": "/tmp/connect-benchmark-soak-20261112/00-attachment1m-c100-files"
+    },
+    {
+      "label": "06-attachment1m-c100-files",
+      "clients_requested": 100,
+      "messages_requested": 500,
+      "fixture": {
+        "path": "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "wire_bytes": 1435328,
+        "sha256": "2a8748e6c5252058ac6b7683f2916182bf5dce1e9e013a9cfd74400246014d09",
+        "attachment_bytes": 1048576,
+        "attachment_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83"
+      },
+      "storage": "files",
+      "status": "interrupted",
+      "receiver_pid": 27744,
+      "waves": [],
+      "command": [
+        "/usr/libexec/postfix/smtp-source",
+        "-d",
+        "-s",
+        "100",
+        "-m",
+        "500",
+        "-F",
+        "/tmp/connect-benchmark-production-attachments/attachment1m.eml",
+        "-f",
+        "sender@example.test",
+        "-t",
+        "recipient@example.test",
+        "127.0.0.1:61858"
+      ],
+      "receiver_peak_rss_kernel_bytes": 38535168,
+      "receiver_stderr": "",
+      "generator_stderr": "",
+      "stored_files": 419,
+      "error": "Execution interrupted before generator completion; no throughput or delivery verdict.",
+      "directory": "/tmp/connect-benchmark-interrupted-20261112/06-attachment1m-c100-files"
+    }
+  ],
+  "core_source_manifest_at_report_time": {
+    "src/Actions/Action.php": {
+      "sha256": "69be2431744fcbeb7f794bb0706986aca9b2b99a9d23955af9eb21e8d3c82e44",
+      "modified": 1794421862.6782
+    },
+    "src/Actions/Auth.php": {
+      "sha256": "70e6e23eff99a8bfd386248424f7bf8c160d9c799429363f1b841968a1be269c",
+      "modified": 1794424732.5156262
+    },
+    "src/Actions/Data.php": {
+      "sha256": "e9e982d45ec6e97d43e944526f8d38db3e787418fecb040e0bd48a8e02d1df57",
+      "modified": 1794422576.7108717
+    },
+    "src/Actions/Ehlo.php": {
+      "sha256": "cd9c6236e7eb541574ebaccba7fdb2595d99dd0e71d8a31551b0999f9bc3e0d1",
+      "modified": 1794421862.6900232
+    },
+    "src/Actions/Helo.php": {
+      "sha256": "6cb801849c6203b2717ddc65e1ce750519ad8a1644346b88a59ff4fd197dbcdd",
+      "modified": 1794421886.3691018
+    },
+    "src/Actions/Help.php": {
+      "sha256": "d46c8949b6273a2fa9a48b165b52efc2f1af5bba99b7068fc1a5e4334434a8ef",
+      "modified": 1794421862.6930337
+    },
+    "src/Actions/Mail.php": {
+      "sha256": "b773974deb96498e2a172d361ce670f711fe3ff9f46e752abe76dba2688c1039",
+      "modified": 1794426256.5950227
+    },
+    "src/Actions/Message.php": {
+      "sha256": "09c8846ecdb3dd79aeda8ba511bc8bb216dac9538be0c8990fd2aa967f41f69a",
+      "modified": 1794421203.6076767
+    },
+    "src/Actions/Noop.php": {
+      "sha256": "abaafdc506dbfb94c2e6924b73d80f4083890a12df5c425a5096c940396a4138",
+      "modified": 1794421886.4766927
+    },
+    "src/Actions/Quit.php": {
+      "sha256": "6b4e861d87c122990458500632c71096ecc5676aba3abce5347fb26ee0043e25",
+      "modified": 1794421886.1869898
+    },
+    "src/Actions/Rcpt.php": {
+      "sha256": "4e20c0f6d4c00d969311a8194d098f236ec245b99f1d8daa18939a4b9a50050e",
+      "modified": 1794426455.0195956
+    },
+    "src/Actions/Rset.php": {
+      "sha256": "362c986afc93a8a7c92a6de95f335a269cca72099267f0d386039c3dcfe2dd9f",
+      "modified": 1794421886.4046526
+    },
+    "src/Actions/StartTls.php": {
+      "sha256": "7570b16c102c5f3aa676339b2d5a1ab3d372618dae81c47955c1d191bfdef4a0",
+      "modified": 1794421862.6960118
+    },
+    "src/Actions/Vrfy.php": {
+      "sha256": "37f9af46886fcb74b0602299db3c4163d0f5d2eb19a825d2faca9c5374457c0a",
+      "modified": 1794421886.4474094
+    },
+    "src/AuthLimiter.php": {
+      "sha256": "2592324cbe668d25be87c25d8a3f5c9ae185c016ede6b05003363ed4871e10b4",
+      "modified": 1794424896.1713936
+    },
+    "src/Configuration.php": {
+      "sha256": "25baa27facaa718409dc0af5c94ae41778c9c436ee2e2742d7b2c970102ebddb",
+      "modified": 1794426256.6635785
+    },
+    "src/Connections/LocalSession.php": {
+      "sha256": "fc5c1cd6730c8a3c3bd621ab7d247580e83f10b1d99fd7204233c3e7f73b7727",
+      "modified": 1794414841.174597
+    },
+    "src/Connections/ReactSession.php": {
+      "sha256": "075a3d2e015b95a9d760492f37c40dbfc1edda242b0cf100ccf6f8c150470755",
+      "modified": 1794423883.0681145
+    },
+    "src/Connections/Session.php": {
+      "sha256": "da1aa1df4d8d5401c3caab1049453bfa9fb486a7ed04ac2b74b3de07051af277",
+      "modified": 1794422576.7100778
+    },
+    "src/Connections/SessionData.php": {
+      "sha256": "ca870ed389056bf6f9b7aeda9b648c59eabf173ecd8000e2e3605da2b5e2351b",
+      "modified": 1794422576.7104588
+    },
+    "src/EnvelopePath.php": {
+      "sha256": "db80ca0fc1634f4c6bc1e574ef936caf9d3f1d2171c6c5ba9046414965343ea0",
+      "modified": 1794426685.8214512
+    },
+    "src/IncomingMessage.php": {
+      "sha256": "77d6119c0ca8d0c8ba093f8235091632435d462f5185665e47c6c915dcc6ce19",
+      "modified": 1794417452.7354877
+    },
+    "src/Listener.php": {
+      "sha256": "d354525b797ca5480c83dacd95db799a5460079232970626d921053195d25079",
+      "modified": 1794426513.3440304
+    },
+    "src/Reply.php": {
+      "sha256": "c6cdc3120c30a0398b530d0f425c57499ca7860813c1b263ba3269359664a246",
+      "modified": 1794420844.1676614
+    },
+    "src/Server.php": {
+      "sha256": "20f1dddad2a0a0474c6ddde09422625860c565db90fa991f27a85f5a7e08455e",
+      "modified": 1794425301.7954974
+    },
+    "src/StartTlsAdapter.php": {
+      "sha256": "d3580b708dc757ae8eaec6278e8dc9cf2e7abfc4c9dd77888f8a1fc6b59e1019",
+      "modified": 1794424197.1473472
+    },
+    "src/Status.php": {
+      "sha256": "14acd9260e109fb6673668d57885e3cea505fc65056c387810f405f5cb385789",
+      "modified": 1794421203.607987
+    },
+    "src/Tls.php": {
+      "sha256": "5c982b71bfe63bb97717fbd9fc95e79c415d56c5346e736c2ed7911f9a6758ec",
+      "modified": 1794424197.2510986
+    }
+  }
+}

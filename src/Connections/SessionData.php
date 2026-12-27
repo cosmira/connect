@@ -2,184 +2,200 @@
 
 namespace Cosmira\Connect\Connections;
 
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
-
 trait SessionData
 {
     private ?string $clientHostname = null;
+    private bool $extendedGreeting = false;
+    private bool $authenticationRequired = false;
+    private ?string $authenticatedIdentity = null;
     private ?string $sender = null;
+    /** @var list<string> */
     private array $recipients = [];
     private bool $awaitingData = false;
-    private array $messageLines = [];
+    private int $bufferMemoryBytes = 65_536;
+    /** @var resource|null */
+    private $message = null;
     private bool $closed = false;
 
-    /**
-     * Sets the client's hostname for the session.
-     *
-     * @param string $hostname The hostname of the client.
-     */
     public function setClientHostname(string $hostname): void
     {
         $this->clientHostname = $hostname;
+        $this->extendedGreeting = false;
     }
 
-    /**
-     * Retrieves the client's hostname.
-     *
-     * @return string|null The hostname of the client if set, or null if not set.
-     */
     public function getClientHostname(): ?string
     {
         return $this->clientHostname;
     }
 
-    /**
-     * Sets the sender's email address for the session.
-     *
-     * @param string $email The sender's email.
-     */
+    public function useExtendedGreeting(): void
+    {
+        $this->extendedGreeting = true;
+    }
+
+    public function hasExtendedGreeting(): bool
+    {
+        return $this->extendedGreeting;
+    }
+
+    public function requireAuthentication(): void
+    {
+        $this->authenticationRequired = true;
+    }
+
+    public function requiresAuthentication(): bool
+    {
+        return $this->authenticationRequired;
+    }
+
     public function setSender(string $email): void
     {
         $this->sender = $email;
     }
 
-    /**
-     * Retrieves the sender's email address.
-     *
-     * @return string|null The sender's email address if set, or null if not set.
-     */
     public function getSender(): ?string
     {
         return $this->sender;
     }
 
-    /**
-     * Adds a recipient's email address to the session.
-     *
-     * @param string $email The recipient's email.
-     */
     public function addRecipient(string $email): void
     {
-        $this->recipients[] = $email;
+        if (! in_array($email, $this->recipients, true)) {
+            $this->recipients[] = $email;
+        }
     }
 
-    /**
-     * Retrieves the list of recipients for the session.
-     *
-     * @return string[] An array of recipient email addresses.
-     */
+    /** @return list<string> */
     public function getRecipients(): array
     {
         return $this->recipients;
     }
 
-    /**
-     * Sets the awaiting data status for the session.
-     *
-     * @param bool $status True if awaiting data, false otherwise.
-     */
-    public function setAwaitingData(bool $status): void
+    public function beginData(int $memoryBytes = 65_536): void
     {
-        $this->awaitingData = $status;
+        $this->bufferMemoryBytes = $memoryBytes;
+        $this->awaitingData = true;
     }
 
-    /**
-     * Checks if the session is awaiting data.
-     *
-     * @return bool True if awaiting data, false otherwise.
-     */
     public function isAwaitingData(): bool
     {
         return $this->awaitingData;
     }
 
-    /**
-     * Adds a line to the session message.
-     *
-     * @param string $line A line of message content to append.
-     */
     public function addMessageLine(string $line): void
     {
-        $this->messageLines[] = $line;
+        if ($this->message === null) {
+            $message = @fopen('php://temp/maxmemory:'.$this->bufferMemoryBytes, 'w+b');
+
+            if ($message === false) {
+                throw new \RuntimeException('Cannot open the message buffer.');
+            }
+
+            $this->message = $message;
+        }
+
+        $data = $line."\r\n";
+
+        if (@fwrite($this->message, $data) !== strlen($data)) {
+            throw new \RuntimeException('Cannot write the message buffer.');
+        }
     }
 
-    /**
-     * Retrieves the full message composed of all lines.
-     *
-     * @return string The complete message formed from the added lines.
-     */
     public function getMessage(): string
     {
-        return implode("\r\n", $this->messageLines);
+        $message = $this->message;
+
+        if ($message === null) {
+            return '';
+        }
+
+        if (! rewind($message) || ($content = stream_get_contents($message)) === false) {
+            throw new \RuntimeException('Cannot read the message buffer.');
+        }
+
+        return $content;
     }
 
-    /**
-     * Closes the session, preventing further changes.
-     */
+    public function discardMessage(): void
+    {
+        if ($this->message !== null) {
+            $message = $this->message;
+            $this->message = null;
+            fclose($message);
+        }
+    }
+
+    public function isBackpressured(): bool
+    {
+        return false;
+    }
+
+    public function onDrain(callable $callback): void {}
+
+    public function getPeerAddress(): ?string
+    {
+        return null;
+    }
+
     public function close(): void
     {
         $this->closed = true;
     }
 
-    /**
-     * Checks if the session is closed.
-     *
-     * @return bool True if the session is closed, false otherwise.
-     */
     public function isClosed(): bool
     {
         return $this->closed;
     }
 
-    /**
-     * Resets the session's state, clearing all data such as sender, recipients, and message.
-     */
     public function reset(): void
     {
         $this->sender = null;
         $this->recipients = [];
-        $this->messageLines = [];
+        $this->discardMessage();
         $this->awaitingData = false;
     }
 
-    /**
-     * @deprecated Не нужно формировать самому
-     * Export the current session as an EML-formatted string.
-     *
-     * @return string
-     */
     public function export(): string
     {
         return $this->getMessage();
+    }
 
-        $headers = [
-            'MIME-Version: 1.0',
-            'Content-Type: text/html; charset=UTF-8',
-        ];
+    public function canStartTls(): bool
+    {
+        return false;
+    }
 
-        if ($this->sender) {
-            $headers[] = "From: {$this->sender}";
-        }
+    public function isSecure(): bool
+    {
+        return false;
+    }
 
-        if (! empty($this->recipients)) {
-            $headers[] = 'To: '.implode(', ', $this->recipients);
-        }
+    public function startTls(callable $onSecure): void
+    {
+        throw new \LogicException('This session does not support STARTTLS.');
+    }
 
-        $headers[] = 'Date: '.Carbon::now()->toRfc2822String();
+    public function authenticate(string $identity): void
+    {
+        $this->authenticatedIdentity = $identity;
+    }
 
-        // Generate a unique Message-ID using the client's hostname or fallback to localhost
-        $domain = $this->clientHostname ?: 'localhost';
-        $headers[] = 'Message-ID: <'.Str::uuid()."@{$domain}>";
+    public function getAuthenticatedIdentity(): ?string
+    {
+        return $this->authenticatedIdentity;
+    }
 
-        if ($this->clientHostname) {
-            $headers[] = "X-Client-Hostname: {$this->clientHostname}";
-        }
+    public function restart(): void
+    {
+        $this->reset();
+        $this->clientHostname = null;
+        $this->extendedGreeting = false;
+        $this->authenticatedIdentity = null;
+    }
 
-        // Формируем тело письма
-        $body = $this->getMessage();
-
-        // Возвращаем готовый EML
-        return implode("\r\n", $headers)."\r\n\r\n".$body;
+    public function abort(): void
+    {
+        $this->restart();
+        $this->close();
     }
 }

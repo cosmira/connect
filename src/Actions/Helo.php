@@ -2,25 +2,22 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
 
-/**
- * Обрабатывает команду HELO.
- * Используется клиентом для представления сервера.
- * TODO: есть еще EHLO для расширенной информации.
- * Сервер должен вернуть `250 OK` в случае успеха.
- */
-class Helo
+class Helo implements Action
 {
-    public function handle(Session $session, string $argument): string
+    public function handle(Session $session, string $argument, Configuration $config): Reply
     {
-        if (empty($argument)) {
-            return Status::PARAMETERS_ERROR->response('HELO <hostname>');
+        if ($argument === '' || preg_match('/[\s\x00-\x1f\x7f]/', $argument)) {
+            return Status::PARAMETERS_ERROR->reply('HELO/EHLO <hostname>');
         }
 
+        $session->reset();
         $session->setClientHostname($argument);
 
-        return Status::SUCCESS->response("Hello $argument");
+        return Status::SUCCESS->reply($config->hostname);
     }
 }

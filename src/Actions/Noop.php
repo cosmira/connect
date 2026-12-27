@@ -2,16 +2,15 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Cosmira\Connect\Configuration;
+use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
 
-/**
- * Обрабатывает команду NOOP.
- * Просто отвечает 250 OK.
- */
-class Noop
+class Noop implements Action
 {
-    public function handle(): string
+    public function handle(Session $session, string $argument, Configuration $config): Reply
     {
-        return Status::SUCCESS->response();
+        return Status::SUCCESS->reply();
     }
 }

@@ -8,3 +8,5 @@ composer.lock
 .php_cs.cache
 .php-cs-fixer.cache
 .env
+
+__pycache__/

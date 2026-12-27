@@ -1,67 +1,25 @@
-name: Quality Assurance
+name: Quality
 
 on:
-  push: # (or pull requests)
-    paths:
-      - '.github/workflows/**'
-      - '**.php'
-      - 'psalm.xml.dist'
-      - 'composer.json'
+  push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  composer-validate:
-    name: composer-validate
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
-      - name: Setup PHP 🔧
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
+          php-version: '8.3'
+          extensions: dom, mbstring, openssl, xml, xmlwriter
           coverage: none
           tools: composer:v2
-
-      - name: Validate composer.json and composer.lock 👀
-        run: composer validate
-
-  psalm:
-    name: psalm
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Setup PHP 🔧
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
-          coverage: none
-          tools: composer:v2
-
-      - name: Install Dependencies 🔧
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-
-      - name: Run psalm
-        run: vendor/bin/psalm --output-format=github
-
-  phploc:
-    name: phploc
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Setup PHP 🔧
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
-          coverage: none
-          tools: composer:v2
-
-      - name: Download phploc 🔧
-        run: wget https://phar.phpunit.de/phploc.phar
-
-      - name: Run phploc
-        run: php phploc.phar src/
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer validate --strict
+      - run: python3 -m unittest discover -s benchmarks -p 'test_*.py'
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/psalm --no-cache --threads=1 --output-format=github

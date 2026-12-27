@@ -2,34 +2,139 @@
 
 namespace Cosmira\Connect\Connections;
 
+use Closure;
+use Cosmira\Connect\Tls;
+use React\EventLoop\Loop;
+use React\EventLoop\TimerInterface;
 use React\Socket\ConnectionInterface;
 
-/**
- * Implements the Session interface for managing client-server interactions over ReactPHP.
- * This class handles client hostname, sender, recipients, message content, and session state.
- * It also manages response writing to the connection.
- */
 class ReactSession implements Session
 {
     use SessionData;
 
-    public function __construct(protected ConnectionInterface $connection) {}
+    private bool $waitingForDrain = false;
 
-    /**
-     * Mocks the response writing to the session.
-     * In a real environment, this method would send data over a connection.
-     * In this case, it writes the response to the actual connection.
-     *
-     * @param string|null $response The response message to "write".
-     *
-     * @return mixed The result of writing the response to the connection.
-     */
-    public function write(?string $response = ''): mixed
+    private ?Closure $drained = null;
+    private ?TimerInterface $closeTimer = null;
+    private bool $upgradingTls = false;
+
+    public function __construct(protected ConnectionInterface $connection, private ?Tls $tls = null, private int $closeTimeout = 5, private int $tlsHandshakeTimeout = 30)
     {
-        if ($this->isClosed()) {
-            $this->connection->end($response."\r\n");
+        $connection->on('drain', function () {
+            $this->waitingForDrain = false;
+
+            if ($this->drained !== null) {
+                ($this->drained)();
+            }
+
+            if (! $this->isClosed() && ! $this->upgradingTls && ! $this->isBackpressured()) {
+                $this->connection->resume();
+            }
+        });
+        $connection->on('close', function () {
+            $this->cancelCloseTimer();
+            $this->drained = null;
+            $this->restart();
+            $this->close();
+        });
+    }
+
+    public function isBackpressured(): bool
+    {
+        return $this->waitingForDrain;
+    }
+
+    public function onDrain(callable $callback): void
+    {
+        $this->drained = Closure::fromCallable($callback);
+    }
+
+    public function getPeerAddress(): ?string
+    {
+        $host = parse_url($this->connection->getRemoteAddress() ?? '', PHP_URL_HOST);
+        $address = is_string($host) ? trim($host, '[]') : '';
+
+        return filter_var($address, FILTER_VALIDATE_IP) ? $address : null;
+    }
+
+    public function canStartTls(): bool
+    {
+        return $this->tls !== null && ! $this->isSecure();
+    }
+
+    public function isSecure(): bool
+    {
+        return str_starts_with($this->connection->getLocalAddress() ?? '', 'tls://');
+    }
+
+    public function startTls(callable $onSecure): void
+    {
+        $tls = $this->tls;
+
+        if ($tls === null || $this->isSecure()) {
+            throw new \LogicException('STARTTLS is unavailable for this connection.');
         }
 
-        return $this->connection->write($response."\r\n");
+        $this->upgradingTls = true;
+
+        if (! $this->waitingForDrain) {
+            $this->connection->pause();
+        }
+        $upgrade = function () use ($onSecure, $tls) {
+            if (! $this->isClosed()) {
+                $tls->upgrade($this->connection, function () use ($onSecure) {
+                    $this->upgradingTls = false;
+                    $onSecure();
+                }, fn () => $this->abort(), $this->tlsHandshakeTimeout);
+            }
+        };
+
+        if ($this->waitingForDrain) {
+            $this->connection->once('drain', $upgrade);
+        } else {
+            $upgrade();
+        }
+    }
+
+    public function abort(): void
+    {
+        $this->cancelCloseTimer();
+        $this->drained = null;
+        $this->restart();
+        $this->close();
+        $this->connection->resume();
+        $this->connection->close();
+    }
+
+    public function write(?string $response = ''): mixed
+    {
+        if ($response === null || $response === '') {
+            return null;
+        }
+
+        if ($this->isClosed()) {
+            $this->connection->pause();
+            $this->closeTimer ??= Loop::addTimer($this->closeTimeout, fn () => $this->abort());
+            $this->connection->end($response."\r\n");
+
+            return null;
+        }
+
+        $written = $this->connection->write($response."\r\n");
+        $this->waitingForDrain = $written === false;
+
+        if ($this->waitingForDrain) {
+            $this->connection->pause();
+        }
+
+        return $written;
+    }
+
+    private function cancelCloseTimer(): void
+    {
+        if ($this->closeTimer !== null) {
+            Loop::cancelTimer($this->closeTimer);
+            $this->closeTimer = null;
+        }
     }
 }

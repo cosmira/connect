@@ -2,48 +2,64 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Closure;
 use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
+use DateTimeImmutable;
+use DateTimeZone;
+use Throwable;
 
-/**
- * Обрабатывает SMTP команду MESSAGE.
- * Ожидает данные от клиента и сохраняет сообщение.
- */
 class Message
 {
-    public function handle(Session $session, string $line): string
+    private Closure $onMessage;
+
+    /** @param callable(IncomingMessage): void $onMessage Persist before returning; throw on failure. */
+    public function __construct(callable $onMessage, private string $hostname = 'localhost')
     {
-        if (! $session->isAwaitingData()) {
-            return Status::BAD_SEQUENCE->response();
-        }
-
-        // Завершение ввода письма
-        if (Str::endsWith($line, ".\r\n")) {
-            $session->addMessageLine(Str::beforeLast($line, ".\r\n"));
-            $session->setAwaitingData(false);
-
-            // TODO: пока просто сохраняем в файл
-            file_put_contents($this->generateFileName(), $session->getMessage());
-
-            return Status::SUCCESS->response('Message received');
-        }
-
-        $session->addMessageLine($line);
-
-        return Status::SUCCESS->response();
+        $this->onMessage = Closure::fromCallable($onMessage);
     }
 
-    /**
-     * Генерирует уникальное имя файла для хранения письма.
-     */
-    private function generateFileName(): string
+    public function handle(Session $session, string $line, string $protocol = 'SMTP'): ?Reply
     {
-        return sprintf(
-            '%s/../../tmp/%s.eml',
-            __DIR__,
-            Carbon::now()->format('Y-m-d\TH-i-s.u\Z')
-        );
+        $sender = $session->getSender();
+
+        if (! $session->isAwaitingData() || $sender === null || $session->getRecipients() === []) {
+            return Status::BAD_SEQUENCE->reply();
+        }
+
+        if ($line !== '.') {
+            $session->addMessageLine(str_starts_with($line, '.') ? substr($line, 1) : $line);
+
+            return null;
+        }
+
+        try {
+            $receivedAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+            $peer = $session->getPeerAddress();
+            $client = $session->getClientHostname() ?? 'unknown';
+            $client = filter_var($client, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) ? $client : 'unknown';
+            $address = $peer === null ? '' : ' (['.(str_contains($peer, ':') ? 'IPv6:' : '').$peer.'])';
+            $trace = 'Received: from '.$client.$address."\r\n\tby ".$this->hostname.' with '.$protocol.'; '.$receivedAt->format('r')."\r\n";
+
+            ($this->onMessage)(new IncomingMessage(
+                sender: $sender,
+                recipients: $session->getRecipients(),
+                content: $trace.$session->getMessage(),
+                clientHostname: $session->getClientHostname() ?? '',
+                authenticatedIdentity: $session->getAuthenticatedIdentity(),
+                peerAddress: $peer,
+                receivedAt: $receivedAt,
+            ));
+
+            return Status::SUCCESS->reply('Message received');
+        } catch (Throwable) {
+            error_log('SMTP message processing failed.');
+
+            return Status::PROCESSING_ERROR->reply();
+        } finally {
+            $session->reset();
+        }
     }
 }

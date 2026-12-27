@@ -2,20 +2,19 @@
 
 namespace Cosmira\Connect\Actions;
 
+use Cosmira\Connect\Configuration;
+use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
 
-/**
- * Обрабатывает команду VRFY.
- * Проверяет существование почтового адреса.
- */
-class Vrfy
+class Vrfy implements Action
 {
-    public function handle(string $argument): string
+    public function handle(Session $session, string $argument, Configuration $config): Reply
     {
-        if (empty($argument)) {
-            return Status::PARAMETERS_ERROR->response('VRFY <address>');
+        if ($argument === '') {
+            return Status::PARAMETERS_ERROR->reply('VRFY <address>');
         }
 
-        return Status::SUCCESS->response('User exists');
+        return Status::CANNOT_VERIFY->reply();
     }
 }
