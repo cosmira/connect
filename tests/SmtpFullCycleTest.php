@@ -10,6 +10,8 @@ use PHPUnit\Framework\TestCase;
 
 class SmtpFullCycleTest extends TestCase
 {
+    private const EHLO = "250-localhost\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8";
+
     use ReadsReceivedMessages;
 
     public function test_every_tcp_split_preserves_the_same_protocol_conversation(): void
@@ -25,9 +27,9 @@ class SmtpFullCycleTest extends TestCase
             $server->receive(substr($wire, $split));
             $server->receive("QUIT\r\nNOOP\r\n");
             $this->assertSame([
-                '250 localhost', '250 OK', '250 OK',
-                '354 Start mail input; end with <CRLF>.<CRLF>',
-                '250 Message received', '221 Bye',
+                self::EHLO, '250 2.1.0 Ok', '250 2.1.5 Ok',
+                '354 3.0.0 Start mail input; end with <CRLF>.<CRLF>',
+                '250 2.0.0 Message received', '221 2.0.0 Bye',
             ], $session->responses, "Split $split");
             $this->assertSame([['', ['user@example.com'], "Subject: Test\r\n\r\n.dot\r\nlast.\r\n"]], $messages);
         }
@@ -67,7 +69,7 @@ class SmtpFullCycleTest extends TestCase
         $server->receive('NOOP '.str_repeat('a', 505)."\r");
         $this->assertSame([], $session->responses);
         $server->receive("\n");
-        $this->assertSame(['250 OK'], $session->responses);
+        $this->assertSame(['250 2.0.0 OK'], $session->responses);
         $this->assertFalse($session->isClosed());
     }
 

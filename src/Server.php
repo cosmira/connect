@@ -6,6 +6,7 @@ use Cosmira\Connect\Actions\Action;
 use Cosmira\Connect\Actions\Auth;
 use Cosmira\Connect\Actions\Data;
 use Cosmira\Connect\Actions\Ehlo;
+use Cosmira\Connect\Actions\Expn;
 use Cosmira\Connect\Actions\Helo;
 use Cosmira\Connect\Actions\Help;
 use Cosmira\Connect\Actions\Mail;
@@ -28,6 +29,10 @@ class Server
     private const DATA_LINE_BYTES = 1000;
     private const AUTH_LINE_BYTES = 12288;
     private const AUTH_MAIL_LINE_BYTES = self::COMMAND_LINE_BYTES + 500;
+    // Flood protection comparable to Postfix hard error and junk command limits.
+    private const MAX_ERRORS = 20;
+    private const MAX_JUNK_COMMANDS = 100;
+    private const MAX_PIPELINED_COMMANDS = 100;
 
     private const COMMANDS = [
         'HELO'     => Helo::class,
@@ -42,7 +47,10 @@ class Server
         'STARTTLS' => StartTls::class,
         'AUTH'     => Auth::class,
         'HELP'     => Help::class,
+        'EXPN'     => Expn::class,
     ];
+
+    private const LIMIT_COMMANDS = ['HELO', 'EHLO', 'RSET', 'NOOP', 'VRFY', 'EXPN'];
 
     /** @var array<string, Action> */
     private array $actions = [];
@@ -52,6 +60,8 @@ class Server
     private ?Status $dataFailure = null;
     private Message $message;
     private bool $upgradingTls = false;
+    private int $errorCount = 0;
+    private int $junkCommands = 0;
 
     public function __construct(protected Session $session, private Configuration $config, ?AuthLimiter $authLimiter = null)
     {
@@ -79,7 +89,7 @@ class Server
 
     public function greeting(): string
     {
-        return (string) Status::READY->reply($this->config->hostname.' ESMTP Connect');
+        return (string) Status::READY->reply($this->config->hostname.' ESMTP Connect')->withoutEnhanced();
     }
 
     public function timeout(string $reason = 'Idle timeout'): void
@@ -93,7 +103,8 @@ class Server
         if (! $this->session->isClosed()) {
             $this->session->close();
             $this->session->reset();
-            $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply($reason));
+            $enhanced = $reason === 'Idle timeout' ? '4.4.2' : '4.3.2';
+            $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply($enhanced.' '.$reason));
         }
     }
 
@@ -123,17 +134,12 @@ class Server
             return;
         }
 
+        $processed = 0;
+
         while (($end = strpos($this->buffer, "\r\n")) !== false) {
             $line = substr($this->buffer, 0, $end);
             $this->buffer = substr($this->buffer, $end + 2);
-            $endingData = $this->session->isAwaitingData() && $line === '.';
             $this->handle($line);
-
-            // A client must wait for the DATA reply before sending another transaction.
-            if ($endingData && $this->buffer !== '' && ! $this->session->isClosed()) {
-                $this->session->close();
-                $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply('Commands sent before DATA reply; closing connection'));
-            }
 
             if ($this->session->isClosed() || $this->upgradingTls) {
                 $this->buffer = '';
@@ -143,6 +149,15 @@ class Server
 
             if ($this->session->isBackpressured()) {
                 $this->limitPendingInput();
+
+                return;
+            }
+
+            if (++$processed > self::MAX_PIPELINED_COMMANDS && str_contains($this->buffer, "\r\n")) {
+                $this->buffer = '';
+                $this->session->reset();
+                $this->session->close();
+                $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply('4.7.0 Too many pipelined commands'));
 
                 return;
             }
@@ -174,20 +189,47 @@ class Server
             $this->session->reset();
             $this->session->close();
 
-            return $this->respond(Status::TRANSACTION_FAILED->reply('Invalid line ending or NUL byte'));
-        }
-
-        if ($this->session->isAwaitingData()) {
-            return $this->respond($this->handleData($line));
+            return $this->respond(Status::TRANSACTION_FAILED->reply('5.5.2 Invalid line ending or NUL byte'));
         }
 
         $auth = $this->actions['AUTH'] ?? null;
+        $challenging = $auth instanceof Auth && $auth->isChallenging();
 
-        if ($auth instanceof Auth && $auth->isChallenging()) {
-            return $this->respond($auth->continue($this->session, $line, $this->config));
+        if (! $this->session->isAwaitingData() && ! $challenging && $this->errorCount >= self::MAX_ERRORS) {
+            $this->session->reset();
+            $this->session->close();
+
+            return $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply('4.7.0 Too many errors'));
+        }
+
+        if ($this->session->isAwaitingData()) {
+            $reply = $this->handleData($line);
+
+            if ($reply !== null) {
+                if ($reply->status === Status::SUCCESS) {
+                    $this->errorCount = 0;
+                    $this->junkCommands = 0;
+                } elseif ($reply->status->value >= 400) {
+                    $this->errorCount++;
+                }
+            }
+
+            return $this->respond($reply);
+        }
+
+        if ($challenging) {
+            $reply = $auth->continue($this->session, $line, $this->config);
+
+            if ($reply->status->value >= 400) {
+                $this->errorCount++;
+            }
+
+            return $this->respond($reply);
         }
 
         if (! preg_match('/^([a-z]+)(?:[ \t]+(.*))?$/iD', $line, $matches)) {
+            $this->errorCount++;
+
             return $this->respond(Status::COMMAND_UNRECOGNIZED->reply());
         }
 
@@ -197,6 +239,8 @@ class Server
         $handler = $this->actions[$command] ?? null;
 
         if ($handler === null) {
+            $this->errorCount++;
+
             return $this->respond(Status::COMMAND_UNRECOGNIZED->reply());
         }
 
@@ -216,7 +260,21 @@ class Server
             return $response;
         }
 
-        return $this->respond($reply);
+        $response = $this->respond($reply);
+
+        if ($reply->status->value >= 400) {
+            $this->errorCount++;
+        }
+
+        if (in_array($command, self::LIMIT_COMMANDS, true)) {
+            $this->junkCommands++;
+
+            if ($this->junkCommands > self::MAX_JUNK_COMMANDS) {
+                $this->errorCount++;
+            }
+        }
+
+        return $response;
     }
 
     private function handleData(string $line): ?Reply
@@ -236,7 +294,7 @@ class Server
                 $this->session->reset();
                 $this->session->close();
 
-                return Status::TEMP_SERVICE_UNAVAILABLE->reply('Message size limit exceeded; closing connection');
+                return Status::ACTION_ABORTED->reply('Message size limit exceeded; closing connection');
             }
 
             if ($this->dataFailure !== null) {
@@ -245,9 +303,15 @@ class Server
         }
 
         try {
-            $protocol = $this->session->hasExtendedGreeting()
-                ? 'ESMTP'.($this->session->isSecure() ? 'S' : '').($this->session->getAuthenticatedIdentity() !== null ? 'A' : '')
-                : 'SMTP';
+            if (! $this->session->hasExtendedGreeting()) {
+                $protocol = 'SMTP';
+            } elseif ($this->session->hasSmtpUtf8()) {
+                $protocol = 'UTF8SMTP';
+            } else {
+                $protocol = 'ESMTP'
+                    .($this->session->isSecure() ? 'S' : '')
+                    .($this->session->getAuthenticatedIdentity() !== null ? 'A' : '');
+            }
 
             return $this->message->handle($this->session, $line, $protocol);
         } catch (Throwable) {

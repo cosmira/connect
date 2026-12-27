@@ -18,7 +18,7 @@ class SmtpStreamSafetyTest extends TestCase
     private const ENVELOPE = "EHLO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n";
 
     #[DataProvider('postDataCommands')]
-    public function test_commands_buffered_after_data_cannot_start_another_transaction(string $tail): void
+    public function test_commands_buffered_after_data_follow_pipelined_semantics(string $tail, array $extra, bool $closed, ?string $sender, int $messageCount): void
     {
         $session = new LocalSession;
         $messages = [];
@@ -27,25 +27,39 @@ class SmtpStreamSafetyTest extends TestCase
         }));
         $server->receive(self::ENVELOPE."Subject: First\r\n\r\nbody\r\n.\r\n".$tail);
 
-        $this->assertSame(["Subject: First\r\n\r\nbody\r\n"], $messages);
-        $this->assertCount(6, $session->responses);
-        $this->assertSame('250 Message received', $session->responses[4]);
-        $this->assertStringStartsWith('421 ', $session->responses[5]);
-        $this->assertTrue($session->isClosed());
-        $this->assertNull($session->getSender());
-        $server->receive("OP\r\nMAIL FROM:<>\r\n");
-        $this->assertCount(6, $session->responses);
+        $this->assertCount($messageCount, $messages);
+        $this->assertSame(["Subject: First\r\n\r\nbody\r\n"], array_slice($messages, 0, 1));
+        $this->assertSame(['250 2.1.0 Ok', '250 2.1.5 Ok', '354 3.0.0 Start mail input; end with <CRLF>.<CRLF>', '250 2.0.0 Message received'], array_slice($session->responses, 1, 4));
+        $this->assertSame($extra, array_slice($session->responses, 5));
+        $this->assertSame($closed, $session->isClosed());
+        $this->assertSame($sender, $session->getSender());
     }
 
     public static function postDataCommands(): array
     {
         return [
-            'forged transaction' => ["MAIL FROM:<forged@example.com>\r\nRCPT TO:<victim@example.com>\r\nDATA\r\nforged\r\n.\r\n"],
-            'reset and mail'     => ["RSET\r\nMAIL FROM:<next@example.com>\r\n"],
-            'quit'               => ["QUIT\r\n"],
-            'partial command'    => ['NO'],
-            'overlong command'   => [str_repeat('a', 5000)."\r\n"],
+            'next full transaction' => [
+                "MAIL FROM:<forged@example.com>\r\nRCPT TO:<victim@example.com>\r\nDATA\r\nforged\r\n.\r\n",
+                ['250 2.1.0 Ok', '250 2.1.5 Ok', '354 3.0.0 Start mail input; end with <CRLF>.<CRLF>', '250 2.0.0 Message received'],
+                false, null, 2,
+            ],
+            'reset and mail'   => ["RSET\r\nMAIL FROM:<next@example.com>\r\n", ['250 2.0.0 Session reset', '250 2.1.0 Ok'], false, 'next@example.com', 1],
+            'quit'             => ["QUIT\r\n", ['221 2.0.0 Bye'], true, null, 1],
+            'partial command'  => ['NO', [], false, null, 1],
+            'overlong command' => [str_repeat('a', 5000)."\r\n", ['500 5.5.2 Command line too long'], true, null, 1],
         ];
+    }
+
+    public function test_a_partial_command_after_data_resumes_on_the_next_chunk(): void
+    {
+        $session = new LocalSession;
+        $server = new Server($session, new Configuration(fn () => null));
+        $server->receive(self::ENVELOPE."body\r\n.\r\nNO");
+        $this->assertCount(5, $session->responses);
+        $this->assertFalse($session->isClosed());
+        $server->receive("OP\r\n");
+        $this->assertSame('250 2.0.0 OK', $session->responses[5]);
+        $this->assertCount(6, $session->responses);
     }
 
     public function test_post_data_commands_do_not_turn_a_storage_failure_into_success(): void
@@ -56,8 +70,8 @@ class SmtpStreamSafetyTest extends TestCase
             $server->receive(self::ENVELOPE."body\r\n.\r\nNOOP\r\n");
         });
         $this->assertStringStartsWith('451 ', $session->responses[4]);
-        $this->assertStringStartsWith('421 ', $session->responses[5]);
-        $this->assertTrue($session->isClosed());
+        $this->assertSame('250 2.0.0 OK', $session->responses[5]);
+        $this->assertFalse($session->isClosed());
     }
 
     #[DataProvider('invalidDataEndings')]
@@ -108,7 +122,7 @@ class SmtpStreamSafetyTest extends TestCase
             }
 
             $this->assertSame([['', ['user@example.com'], $content]], $messages, "Chunk size $chunkSize");
-            $this->assertSame('250 Message received', $session->responses[4]);
+            $this->assertSame('250 2.0.0 Message received', $session->responses[4]);
             $this->assertSame('', $session->getMessage());
             $this->assertFalse($session->isClosed());
         }
@@ -129,7 +143,7 @@ class SmtpStreamSafetyTest extends TestCase
         $session = new LocalSession;
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive("QUIT\r\nQUIT\r\nNOOP\r\n");
-        $this->assertSame(['221 Bye'], $session->responses);
+        $this->assertSame(['221 2.0.0 Bye'], $session->responses);
         $this->assertTrue($session->isClosed());
     }
 }

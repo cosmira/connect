@@ -12,7 +12,7 @@ class Data implements Action
     public function handle(Session $session, string $argument, Configuration $config): Reply
     {
         if ($argument !== '') {
-            return Status::PARAMETERS_ERROR->reply();
+            return Status::PARAMETERS_ERROR->reply('Syntax: DATA');
         }
 
         if ($session->getSender() === null || $session->getRecipients() === []) {

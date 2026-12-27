@@ -14,6 +14,8 @@ use RuntimeException;
 
 class SmtpServerTest extends TestCase
 {
+    private const EHLO = "250-localhost\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8";
+
     use AssertsErrorLogs;
     use ReadsReceivedMessages;
 
@@ -31,9 +33,9 @@ class SmtpServerTest extends TestCase
 
     private function beginMessage(string $sender = 'sender@example.com'): void
     {
-        $this->assertSame('250 localhost', $this->server->handle('EHLO client.example'));
-        $this->assertSame('250 OK', $this->server->handle("MAIL FROM:<$sender>"));
-        $this->assertSame('250 OK', $this->server->handle('RCPT TO:<recipient@example.com>'));
+        $this->assertStringStartsWith('250-', $this->server->handle('EHLO client.example'));
+        $this->assertSame('250 2.1.0 Ok', $this->server->handle("MAIL FROM:<$sender>"));
+        $this->assertSame('250 2.1.5 Ok', $this->server->handle('RCPT TO:<recipient@example.com>'));
         $this->assertStringStartsWith('354 ', $this->server->handle('DATA'));
     }
 
@@ -46,7 +48,7 @@ class SmtpServerTest extends TestCase
         $this->assertSame('', $this->server->handle('QUIT'));
         $this->assertSame([], $this->messages);
         $this->assertSame($responses, $this->session->responses);
-        $this->assertSame('250 Message received', $this->server->handle('.'));
+        $this->assertSame('250 2.0.0 Message received', $this->server->handle('.'));
         $this->assertSame([
             ['sender@example.com', ['recipient@example.com'], "Subject: A message\r\n\r\nQUIT\r\n"],
         ], $this->messages);
@@ -61,7 +63,7 @@ class SmtpServerTest extends TestCase
     {
         $this->beginMessage('');
         $this->server->handle('.');
-        $this->assertSame('250 OK', $this->server->handle('MAIL FROM:<second@example.com>'));
+        $this->assertSame('250 2.1.0 Ok', $this->server->handle('MAIL FROM:<second@example.com>'));
         $this->server->handle('RCPT TO:<another@example.com>');
         $this->server->handle('DATA');
         $this->server->handle('Second message');
@@ -106,7 +108,7 @@ class SmtpServerTest extends TestCase
     #[DataProvider('invalidCommands')]
     public function test_invalid_commands_do_not_mutate_the_envelope(string $command, string $code): void
     {
-        $this->server->handle('HELO client.example');
+        $this->server->handle('EHLO client.example');
         $this->assertStringStartsWith($code.' ', $this->server->handle($command));
         $this->assertNull($this->session->getSender());
         $this->assertSame([], $this->session->getRecipients());
@@ -118,9 +120,9 @@ class SmtpServerTest extends TestCase
             ['HELO', '501'], ['EHLO two words', '501'],
             ['MAIL <sender@example.com>', '501'], ['MAIL TO:<sender@example.com>', '501'],
             ['MAIL FROM:<bad>', '553'], ['MAIL FROM:<a@example.com> garbage', '555'],
-            ['MAIL FROM:<a@example.com> SIZE=100', '555'], ['DATA extra', '501'],
+            ['MAIL FROM:<a@example.com> SIZE=abc', '501'], ['MAIL FROM:<a@example.com> BODY=BINARYMIME', '555'], ['MAIL FROM:<a@example.com> SIZE=10485761', '552'], ['DATA extra', '501'],
             ['RSET extra', '501'], ['QUIT extra', '501'], ['MESSAGE text', '500'],
-            ['AUTH PLAIN abc', '500'], ['STARTTLS', '503'], ['', '500'],
+            ['AUTH PLAIN abc', '500'], ['STARTTLS', '454'], ['', '500'],
         ];
     }
 
@@ -128,9 +130,10 @@ class SmtpServerTest extends TestCase
     {
         $this->server->handle('HELO client.example');
         $this->server->handle('MAIL FROM:<>');
-        foreach (['RCPT FROM:<a@example.com>', 'RCPT TO:<>', 'RCPT TO:<a@example.com> extra'] as $line) {
+        foreach (['RCPT FROM:<a@example.com>', 'RCPT TO:<>'] as $line) {
             $this->assertStringStartsWith('501 ', $this->server->handle($line));
         }
+        $this->assertSame('555 5.5.4 Unsupported option: extra', $this->server->handle('RCPT TO:<a@example.com> extra'));
         $this->assertStringStartsWith('553 ', $this->server->handle('RCPT TO:<bad>'));
         $this->server->handle('RCPT TO:<valid@example.com>');
         $this->server->handle('RCPT TO:<valid@example.com>');
@@ -149,7 +152,7 @@ class SmtpServerTest extends TestCase
         $server->handle('HELO client.example');
         $server->handle('MAIL FROM:<>');
         $this->assertStringStartsWith('550 ', $server->handle('RCPT TO:<unknown@example.com>'));
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<known@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<known@example.com>'));
         $this->assertSame(['known@example.com'], $this->session->getRecipients());
         $this->assertSame(['', ''], $seen);
     }
@@ -194,7 +197,7 @@ class SmtpServerTest extends TestCase
             $this->fail('Oversized mail must never reach the application.');
         }, maxMessageBytes: 4));
         $this->beginMessage();
-        $this->assertStringStartsWith('421 ', $this->server->handle('abc'));
+        $this->assertSame('552 5.3.4 Message size limit exceeded; closing connection', $this->server->handle('abc'));
         $this->assertSame('', $this->server->handle('QUIT'));
         $this->assertTrue($this->session->isClosed());
         $this->assertSame('', $this->server->handle('.'));
@@ -216,12 +219,12 @@ class SmtpServerTest extends TestCase
     }
 
     #[DataProvider('transactionResets')]
-    public function test_reset_preserves_connection_but_clears_transaction(string $command): void
+    public function test_reset_preserves_connection_but_clears_transaction(string $command, string $expected): void
     {
         $this->server->handle('HELO client.example');
         $this->server->handle('MAIL FROM:<>');
         $this->server->handle('RCPT TO:<user@example.com>');
-        $this->assertStringStartsWith('250 ', $this->server->handle($command));
+        $this->assertSame($expected, $this->server->handle($command));
         $this->assertNull($this->session->getSender());
         $this->assertSame([], $this->session->getRecipients());
         $this->assertNotNull($this->session->getClientHostname());
@@ -230,20 +233,25 @@ class SmtpServerTest extends TestCase
 
     public static function transactionResets(): array
     {
-        return [['RSET'], ['HELO again.example'], ['EHLO again.example']];
+        return [
+            ['RSET', '250 2.0.0 Session reset'],
+            ['HELO again.example', '250 localhost'],
+            ['EHLO again.example', self::EHLO],
+        ];
     }
 
     public function test_utility_commands_and_case_insensitivity(): void
     {
-        $this->assertSame('250 localhost', $this->server->handle('eHlO client.example'));
-        $this->assertSame('250 OK', $this->server->handle('nOoP optional text'));
+        $this->assertSame('250 localhost', $this->server->handle('hElO client.example'));
+        $this->assertSame(self::EHLO, $this->server->handle('eHlO client.example'));
+        $this->assertSame('250 2.0.0 OK', $this->server->handle('nOoP optional text'));
         $this->assertStringStartsWith('214 ', $this->server->handle('HELP'));
         $this->assertStringStartsWith('501 ', $this->server->handle('VRFY'));
         $this->assertStringStartsWith('252 ', $this->server->handle('VRFY user@example.com'));
-        $this->assertSame('221 Bye', $this->server->handle('QUIT'));
+        $this->assertSame('221 2.0.0 Bye', $this->server->handle('QUIT'));
         $this->assertSame('', $this->server->handle('HELO late.example'));
         $this->server->receive("MAIL FROM:<>\r\n");
-        $this->assertSame('221 Bye', $this->session->responses[array_key_last($this->session->responses)]);
+        $this->assertSame('221 2.0.0 Bye', $this->session->responses[array_key_last($this->session->responses)]);
     }
 
     public function test_recipient_limit_allows_one_hundred_and_keeps_duplicates_idempotent(): void
@@ -251,9 +259,9 @@ class SmtpServerTest extends TestCase
         $this->server->handle('HELO client.example');
         $this->server->handle('MAIL FROM:<>');
         for ($i = 0; $i < 100; $i++) {
-            $this->assertSame('250 OK', $this->server->handle("RCPT TO:<user$i@example.com>"));
+            $this->assertSame('250 2.1.5 Ok', $this->server->handle("RCPT TO:<user$i@example.com>"));
         }
-        $this->assertSame('250 OK', $this->server->handle('RCPT TO:<user0@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $this->server->handle('RCPT TO:<user0@example.com>'));
         $this->assertStringStartsWith('452 ', $this->server->handle('RCPT TO:<overflow@example.com>'));
         $this->assertCount(100, $this->session->getRecipients());
     }
@@ -295,7 +303,7 @@ class SmtpServerTest extends TestCase
     public function test_help_lists_only_registered_commands(): void
     {
         $reply = $this->server->handle('HELP');
-        $commands = explode(' ', substr($reply, 4));
+        $commands = explode(' ', substr($reply, strpos($reply, 'Commands: ') + strlen('Commands: ')));
         $this->assertNotContains('AUTH', $commands);
         $this->assertContains('STARTTLS', $commands);
         $this->assertSame($commands, array_values(array_unique($commands)));
@@ -304,7 +312,7 @@ class SmtpServerTest extends TestCase
             $this->assertStringNotContainsString('command unrecognized', $server->handle($command));
         }
         $server = new Server(new LocalSession, new Configuration(fn () => null, authenticate: fn () => true));
-        $this->assertContains('AUTH', explode(' ', substr($server->handle('HELP'), 4)));
+        $this->assertContains('AUTH', explode(' ', substr($server->handle('HELP'), strpos($server->handle('HELP'), 'Commands: ') + strlen('Commands: '))));
     }
 
     public function test_invalid_reset_and_quit_do_not_change_an_active_envelope(): void

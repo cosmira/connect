@@ -12,6 +12,10 @@ interface Session
 
     public function hasExtendedGreeting(): bool;
 
+    public function useSmtpUtf8(): void;
+
+    public function hasSmtpUtf8(): bool;
+
     public function requireAuthentication(): void;
 
     public function requiresAuthentication(): bool;

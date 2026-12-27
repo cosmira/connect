@@ -16,6 +16,7 @@ class SmtpTlsIntegrationTest extends TestCase
     private array $pipes = [];
     private array $clients = [];
     private string $address;
+    private int $maxMessageBytes = 10_485_760;
 
     public static function setUpBeforeClass(): void
     {
@@ -48,6 +49,7 @@ class SmtpTlsIntegrationTest extends TestCase
     protected function setUp(): void
     {
         @unlink(self::$directory.'/messages.jsonl');
+        $this->maxMessageBytes = 10_485_760;
         $this->startServer(self::$directory.'/config.php');
     }
 
@@ -90,6 +92,7 @@ class SmtpTlsIntegrationTest extends TestCase
     private function restartServer(array $settings): void
     {
         $this->stopServer();
+        $this->maxMessageBytes = $settings['maxMessageBytes'] ?? 10_485_760;
         $path = self::$directory.'/custom-config.php';
         file_put_contents($path, '<?php $base = require '.var_export(self::$directory.'/config.php', true).'; '
             .'return new \\Cosmira\\Connect\\Configuration(...array_replace(get_object_vars($base), '.var_export($settings, true).'));');
@@ -136,12 +139,27 @@ class SmtpTlsIntegrationTest extends TestCase
         return $this->reply($client);
     }
 
+    private function ehloReply(bool $secure): string
+    {
+        $lines = ['250-localhost', '250-PIPELINING', '250-SIZE '.$this->maxMessageBytes];
+
+        if ($secure) {
+            $lines[] = '250-AUTH PLAIN LOGIN';
+        } else {
+            $lines[] = '250-STARTTLS';
+        }
+
+        array_push($lines, '250-ENHANCEDSTATUSCODES', '250-8BITMIME', '250 SMTPUTF8');
+
+        return implode("\r\n", $lines);
+    }
+
     private function encrypt($client): void
     {
-        $this->assertSame("250-localhost\r\n250 STARTTLS", $this->command($client, 'EHLO client.example'));
+        $this->assertSame($this->ehloReply(false), $this->command($client, 'EHLO client.example'));
         $this->assertStringStartsWith('220 ', $this->command($client, 'STARTTLS'));
         $this->assertTrue(stream_socket_enable_crypto($client, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT));
-        $this->assertSame("250-localhost\r\n250 AUTH PLAIN LOGIN", $this->command($client, 'EHLO encrypted.example'));
+        $this->assertSame($this->ehloReply(true), $this->command($client, 'EHLO encrypted.example'));
         $this->assertContains(stream_get_meta_data($client)['crypto']['protocol'], ['TLSv1.2', 'TLSv1.3']);
     }
 
@@ -169,7 +187,7 @@ class SmtpTlsIntegrationTest extends TestCase
         fclose($excess);
 
         if ($reason === 'quit') {
-            $this->assertSame('221 Bye', $this->command($client, 'QUIT'));
+            $this->assertSame('221 2.0.0 Bye', $this->command($client, 'QUIT'));
         } elseif ($reason === 'idle' || $reason === 'deadline') {
             $this->assertStringStartsWith('421 ', $this->reply($client));
         } elseif ($reason === 'disconnect') {
@@ -187,7 +205,7 @@ class SmtpTlsIntegrationTest extends TestCase
             $this->command($client, 'MAIL FROM:<>');
             $this->command($client, 'RCPT TO:<recipient@example.com>');
             $this->command($client, 'DATA');
-            $this->assertStringStartsWith('421 ', $this->command($client, 'abc'));
+            $this->assertSame('552 5.3.4 Message size limit exceeded; closing connection', $this->command($client, 'abc'));
         } elseif ($reason === 'AUTH lockout') {
             $this->encrypt($client);
             for ($attempt = 0; $attempt < 5; $attempt++) {
@@ -198,7 +216,7 @@ class SmtpTlsIntegrationTest extends TestCase
         stream_get_contents($client);
         $this->assertTrue(feof($client));
         $replacement = $this->connect();
-        $this->assertSame('250 OK', $this->command($replacement, 'NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->command($replacement, 'NOOP'));
     }
 
     public static function disconnects(): array
@@ -215,12 +233,12 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertStringStartsWith('250 ', $this->command($client, 'MAIL FROM:<>'));
         $this->assertStringStartsWith('250 ', $this->command($client, 'RCPT TO:<recipient@example.com>'));
         $this->assertStringStartsWith('354 ', $this->command($client, 'DATA'));
-        $this->assertStringStartsWith('421 ', $this->command($client, 'abc'));
+        $this->assertSame('552 5.3.4 Message size limit exceeded; closing connection', $this->command($client, 'abc'));
         $this->assertSame('', fread($client, 1));
         $this->assertTrue(feof($client));
         $this->assertFileDoesNotExist(self::$directory.'/messages.jsonl');
         $other = $this->connect();
-        $this->assertSame('250 OK', $this->command($other, 'NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->command($other, 'NOOP'));
     }
 
     public function test_auth_budget_survives_reconnections_and_abandoned_login_challenges(): void
@@ -264,12 +282,12 @@ class SmtpTlsIntegrationTest extends TestCase
         } while ($ready === 0 && microtime(true) < $guard);
 
         $this->assertSame(1, $ready, 'Trickled DATA kept the connection alive beyond its deadline.');
-        $this->assertSame('421 Connection time limit exceeded', $this->reply($client));
+        $this->assertSame('421 4.3.2 Connection time limit exceeded', $this->reply($client));
         $this->assertSame('', fread($client, 1));
         $this->assertTrue(feof($client));
         $this->assertFileDoesNotExist(self::$directory.'/messages.jsonl');
         $other = $this->connect();
-        $this->assertSame('250 OK', $this->command($other, 'NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->command($other, 'NOOP'));
     }
 
     public function test_absolute_deadline_during_tls_closes_without_a_plaintext_reply(): void
@@ -289,13 +307,13 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertStringStartsWith('530 ', $this->command($client, 'MAIL FROM:<>'));
         $this->encrypt($client);
         $this->authenticate($client);
-        $this->assertSame('250 OK', $this->command($client, 'MAIL FROM:<> AUTH=<>'));
+        $this->assertSame('250 2.1.0 Ok', $this->command($client, 'MAIL FROM:<> AUTH=<>'));
         $this->assertStringStartsWith('550 ', $this->command($client, 'RCPT TO:<unknown@example.com>'));
-        $this->assertSame('250 OK', $this->command($client, 'RCPT TO:<recipient@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $this->command($client, 'RCPT TO:<recipient@example.com>'));
         $this->assertStringStartsWith('354 ', $this->command($client, 'DATA'));
         $wire = "Subject: TLS\r\nContent-Transfer-Encoding: base64\r\n\r\nAAECA//+\r\n..dot\r\n.\r\n";
         fwrite($client, $wire);
-        $this->assertSame('250 Message received', $this->reply($client));
+        $this->assertSame('250 2.0.0 Message received', $this->reply($client));
         $record = json_decode(trim(file_get_contents(self::$directory.'/messages.jsonl')), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('', $record['sender']);
         $this->assertSame(['recipient@example.com'], $record['recipients']);
@@ -303,11 +321,11 @@ class SmtpTlsIntegrationTest extends TestCase
         $stored = base64_decode($record['content'], true);
         $this->assertStringStartsWith("Received: from encrypted.example ([127.0.0.1])\r\n\tby localhost with ESMTPSA; ", $stored);
         $this->assertSame("Subject: TLS\r\nContent-Transfer-Encoding: base64\r\n\r\nAAECA//+\r\n.dot\r\n", explode("\r\n", $stored, 3)[2]);
-        $this->assertSame('221 Bye', $this->command($client, 'QUIT'));
+        $this->assertSame('221 2.0.0 Bye', $this->command($client, 'QUIT'));
         $this->assertSame('', fread($client, 1));
     }
 
-    public function test_commands_sent_with_the_data_terminator_cannot_deliver_a_second_message(): void
+    public function test_pipelined_commands_after_the_data_terminator_deliver_a_second_message(): void
     {
         $client = $this->connect();
         $this->encrypt($client);
@@ -317,15 +335,21 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertStringStartsWith('354 ', $this->command($client, 'DATA'));
         $wire = "Subject: First\r\n\r\nbody\r\n.\r\nMAIL FROM:<forged@example.com>\r\nRCPT TO:<recipient@example.com>\r\nDATA\r\nforged\r\n.\r\n";
         $this->assertSame(strlen($wire), fwrite($client, $wire));
-        $this->assertSame('250 Message received', $this->reply($client));
-        $this->assertStringStartsWith('421 ', $this->reply($client));
-        $this->assertSame('', fread($client, 1));
-        $this->assertTrue(feof($client));
+        $this->assertSame('250 2.0.0 Message received', $this->reply($client));
+        $this->assertSame('250 2.1.0 Ok', $this->reply($client));
+        $this->assertSame('250 2.1.5 Ok', $this->reply($client));
+        $this->assertStringStartsWith('354 3.0.0 ', $this->reply($client));
+        $this->assertSame('250 2.0.0 Message received', $this->reply($client));
+        $this->assertSame('250 2.0.0 OK', $this->command($client, 'NOOP'));
+        $this->assertSame('221 2.0.0 Bye', $this->command($client, 'QUIT'));
         $records = file(self::$directory.'/messages.jsonl', FILE_IGNORE_NEW_LINES);
-        $this->assertCount(1, $records);
-        $record = json_decode($records[0], true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame('', $record['sender']);
-        $this->assertSame("Subject: First\r\n\r\nbody\r\n", explode("\r\n", base64_decode($record['content'], true), 3)[2]);
+        $this->assertCount(2, $records);
+        $first = json_decode($records[0], true, flags: JSON_THROW_ON_ERROR);
+        $second = json_decode($records[1], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('', $first['sender']);
+        $this->assertSame("Subject: First\r\n\r\nbody\r\n", explode("\r\n", base64_decode($first['content'], true), 3)[2]);
+        $this->assertSame('forged@example.com', $second['sender']);
+        $this->assertSame("forged\r\n", explode("\r\n", base64_decode($second['content'], true), 3)[2]);
     }
 
     public function test_abandoned_handshakes_do_not_break_the_listener(): void
@@ -351,8 +375,8 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertStringStartsWith('235 ', $this->command($client, base64_encode('test-password')));
         $this->assertStringStartsWith('503 ', $this->command($client, 'AUTH LOGIN'));
         $this->assertStringStartsWith('503 ', $this->command($client, 'STARTTLS'));
-        $this->assertSame('250 Session reset', $this->command($client, 'RSET'));
-        $this->assertSame('250 OK', $this->command($client, 'MAIL FROM:<>'));
+        $this->assertSame('250 2.0.0 Session reset', $this->command($client, 'RSET'));
+        $this->assertSame('250 2.1.0 Ok', $this->command($client, 'MAIL FROM:<>'));
     }
 
     public function test_failed_handshake_closes_without_a_plaintext_fallback(): void
@@ -445,14 +469,14 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->assertSame('', fread($client, 1));
         $this->assertTrue(feof($client));
         $other = $this->connect();
-        $this->assertSame('250 OK', $this->command($other, 'NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->command($other, 'NOOP'));
     }
 
     public function test_configured_idle_timeout_sends_a_closing_reply(): void
     {
         $this->restartServer(['idleTimeout' => 1]);
         $client = $this->connect();
-        $this->assertSame('421 Idle timeout', $this->reply($client));
+        $this->assertSame('421 4.4.2 Idle timeout', $this->reply($client));
         $this->assertSame('', fread($client, 1));
         $this->assertTrue(feof($client));
     }

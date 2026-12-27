@@ -4,6 +4,7 @@ namespace Cosmira\Connect\Actions;
 
 use Closure;
 use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Hostname;
 use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Reply;
 use Cosmira\Connect\Status;
@@ -38,8 +39,7 @@ class Message
         try {
             $receivedAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
             $peer = $session->getPeerAddress();
-            $client = $session->getClientHostname() ?? 'unknown';
-            $client = filter_var($client, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) ? $client : 'unknown';
+            $client = Hostname::normalize($session->getClientHostname());
             $address = $peer === null ? '' : ' (['.(str_contains($peer, ':') ? 'IPv6:' : '').$peer.'])';
             $trace = 'Received: from '.$client.$address."\r\n\tby ".$this->hostname.' with '.$protocol.'; '.$receivedAt->format('r')."\r\n";
 
@@ -47,10 +47,12 @@ class Message
                 sender: $sender,
                 recipients: $session->getRecipients(),
                 content: $trace.$session->getMessage(),
-                clientHostname: $session->getClientHostname() ?? '',
+                clientHostname: $client,
                 authenticatedIdentity: $session->getAuthenticatedIdentity(),
                 peerAddress: $peer,
                 receivedAt: $receivedAt,
+                secure: $session->isSecure(),
+                protocol: $protocol,
             ));
 
             return Status::SUCCESS->reply('Message received');

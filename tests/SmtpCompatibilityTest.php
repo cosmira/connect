@@ -33,7 +33,7 @@ class SmtpCompatibilityTest extends TestCase
         $session = new TlsSession;
         $server = $this->encryptedServer($session);
         $server->handle('AUTH PLAIN '.base64_encode("\0user@example.com\0password"));
-        $this->assertSame('250 OK', $server->handle('MAIL FROM:<sender@example.com> AUTH='.$submitter));
+        $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<sender@example.com> AUTH='.$submitter));
         $this->assertSame('sender@example.com', $session->getSender());
         $this->assertSame('user@example.com', $session->getAuthenticatedIdentity());
     }
@@ -47,7 +47,7 @@ class SmtpCompatibilityTest extends TestCase
     {
         $session = new TlsSession;
         $server = $this->encryptedServer($session);
-        $this->assertSame('250 OK', $server->handle('MAIL FROM:<> AUTH=asserted@example.com'));
+        $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<> AUTH=asserted@example.com'));
         $this->assertNull($session->getAuthenticatedIdentity());
     }
 
@@ -62,7 +62,7 @@ class SmtpCompatibilityTest extends TestCase
 
     public static function invalidSubmitters(): array
     {
-        return [[''], ['bad+'], ['bad+GG'], ['a=b'], ['a b'], ['<> AUTH=<>'], ['<> SIZE=1']];
+        return [[''], ['bad+'], ['bad+GG'], ['a=b'], ['a b'], ['<> AUTH=<>']];
     }
 
     public function test_mail_auth_cannot_be_used_before_it_is_advertised(): void
@@ -80,7 +80,7 @@ class SmtpCompatibilityTest extends TestCase
         $server = $this->encryptedServer($session);
         $line = 'MAIL FROM:<> AUTH='.str_repeat('a', 992);
         $this->assertSame(1010, strlen($line));
-        $this->assertSame('250 OK', $server->handle($line));
+        $this->assertSame('250 2.1.0 Ok', $server->handle($line));
         $server->handle('RSET');
         $this->assertStringStartsWith('500 ', $server->handle($line.'a'));
         $this->assertTrue($session->isClosed());
@@ -98,7 +98,7 @@ class SmtpCompatibilityTest extends TestCase
         }, hostname: 'smtp.example.com'));
         $server->handle('HELO client.example');
         $server->handle('MAIL FROM:<>');
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<'.$address.'>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<'.$address.'>'));
         $this->assertSame(['postmaster@smtp.example.com'], $seen);
     }
 
@@ -119,7 +119,7 @@ class SmtpCompatibilityTest extends TestCase
         }, hostname: $hostname));
         $server->handle('HELO client.example');
         $server->handle('MAIL FROM:<>');
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<PoStMaStEr>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<PoStMaStEr>'));
         $this->assertSame([$expected], $seen);
         $this->assertSame([$expected], $session->getRecipients());
     }
@@ -161,8 +161,8 @@ class SmtpCompatibilityTest extends TestCase
         $server = new Server($session, new Configuration(fn () => null, maxRecipients: 2));
         $server->handle('HELO client.example');
         $server->handle('MAIL FROM:<>');
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<one@example.com>'));
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<two@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<one@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<two@example.com>'));
         $this->assertStringStartsWith('452 ', $server->handle('RCPT TO:<three@example.com>'));
         $this->assertSame(['one@example.com', 'two@example.com'], $session->getRecipients());
     }
@@ -181,7 +181,7 @@ class SmtpCompatibilityTest extends TestCase
         $server = new Server(new LocalSession, new Configuration(fn () => null, hostname: 'smtp.example.com'));
         $this->assertSame('220 smtp.example.com ESMTP Connect', $server->greeting());
         $this->assertSame('250 smtp.example.com', $server->handle('HELO client.example'));
-        $this->assertSame('250 smtp.example.com', $server->handle('EHLO client.example'));
+        $this->assertSame("250-smtp.example.com\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8", $server->handle('EHLO client.example'));
     }
 
     #[DataProvider('addressLiterals')]
@@ -233,14 +233,20 @@ class SmtpCompatibilityTest extends TestCase
         $this->assertStringContainsString($message->receivedAt->format('r'), $message->content);
     }
 
-    public function test_hostile_helo_cannot_inject_received_fields(): void
+    public function test_hostile_helo_is_rejected_before_it_can_reach_the_received_trace(): void
     {
         $messages = [];
-        $server = new Server(new LocalSession, new Configuration(function (IncomingMessage $message) use (&$messages) {
+        $session = new LocalSession;
+        $server = new Server($session, new Configuration(function (IncomingMessage $message) use (&$messages) {
             $messages[] = $message;
         }));
         $server->receive("HELO attacker);with;ESMTPSA\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n.\r\n");
-        $this->assertStringStartsWith("Received: from unknown\r\n", $messages[0]->content);
+        $this->assertSame('501 5.5.4 HELO/EHLO hostname', $session->responses[0]);
+        $this->assertNull($session->getClientHostname());
+        $this->assertSame([], $messages);
+        $server->receive("EHLO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n.\r\n");
+        $this->assertCount(1, $messages);
+        $this->assertStringStartsWith("Received: from client.example\r\n", $messages[0]->content);
         $this->assertStringNotContainsString('attacker', $messages[0]->content);
     }
 
@@ -264,7 +270,7 @@ class SmtpCompatibilityTest extends TestCase
         $server->receive("MAIL FROM:<injected@example.com>\r\n.\r\n");
         $server->receive("NOOP\r\n");
         $this->assertStringStartsWith('451 ', $session->responses[4]);
-        $this->assertSame('250 OK', $session->responses[5]);
+        $this->assertSame('250 2.0.0 OK', $session->responses[5]);
         $this->assertNull($session->getSender());
     }
 }

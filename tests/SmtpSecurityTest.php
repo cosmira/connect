@@ -14,6 +14,10 @@ use RuntimeException;
 
 class SmtpSecurityTest extends TestCase
 {
+    private const EHLO_PLAIN = "250-localhost\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-STARTTLS\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8";
+
+    private const EHLO_TLS = "250-localhost\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-AUTH PLAIN LOGIN\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8";
+
     use AssertsErrorLogs;
 
     private TlsSession $session;
@@ -35,10 +39,10 @@ class SmtpSecurityTest extends TestCase
 
     private function encrypt(): void
     {
-        $this->assertSame("250-localhost\r\n250 STARTTLS", $this->server->handle('EHLO before.example'));
+        $this->assertSame(self::EHLO_PLAIN, $this->server->handle('EHLO before.example'));
         $this->assertStringStartsWith('220 ', $this->server->handle('STARTTLS'));
         $this->session->completeHandshake();
-        $this->assertSame("250-localhost\r\n250 AUTH PLAIN LOGIN", $this->server->handle('EHLO after.example'));
+        $this->assertSame(self::EHLO_TLS, $this->server->handle('EHLO after.example'));
     }
 
     private function plain(): string
@@ -80,7 +84,7 @@ class SmtpSecurityTest extends TestCase
         $this->assertNull($this->session->getAuthenticatedIdentity());
         $this->assertStringStartsWith('503 ', $this->server->handle('MAIL FROM:<>'));
         $this->assertStringStartsWith('503 ', $this->server->handle($this->plain()));
-        $this->assertSame("250-localhost\r\n250 AUTH PLAIN LOGIN", $this->server->handle('EHLO after.example'));
+        $this->assertSame(self::EHLO_TLS, $this->server->handle('EHLO after.example'));
         $this->assertStringStartsWith('235 ', $this->server->handle($this->plain()));
     }
 
@@ -94,7 +98,7 @@ class SmtpSecurityTest extends TestCase
         $this->assertNull($this->session->getSender());
         $this->assertNull($this->session->getClientHostname());
         $this->server->receive("NOOP\r\n");
-        $this->assertSame('250 OK', $this->session->responses[2]);
+        $this->assertSame('250 2.0.0 OK', $this->session->responses[2]);
         $this->assertSame([], $this->credentials);
     }
 
@@ -122,7 +126,7 @@ class SmtpSecurityTest extends TestCase
     {
         $session = new LocalSession;
         $server = new Server($session, new Configuration(fn () => null));
-        $this->assertSame('250 localhost', $server->handle('EHLO client.example'));
+        $this->assertSame("250-localhost\r\n250-PIPELINING\r\n250-SIZE 10485760\r\n250-ENHANCEDSTATUSCODES\r\n250-8BITMIME\r\n250 SMTPUTF8", $server->handle('EHLO client.example'));
         $this->assertStringStartsWith('454 ', $server->handle('STARTTLS'));
     }
 
@@ -222,7 +226,7 @@ class SmtpSecurityTest extends TestCase
         $this->assertStringStartsWith($code.' ', $this->server->handle('AUTH PLAIN '.$response));
         $this->assertSame([], $this->credentials);
         $this->assertNull($this->session->getAuthenticatedIdentity());
-        $this->assertSame('250 OK', $this->server->handle('NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->server->handle('NOOP'));
     }
 
     public static function invalidPlainResponses(): array
@@ -263,7 +267,7 @@ class SmtpSecurityTest extends TestCase
         $this->server->handle('AUTH LOGIN');
         $this->server->handle(base64_encode('user@example.com'));
         $this->assertStringStartsWith('501 ', $this->server->handle('*'));
-        $this->assertSame('250 OK', $this->server->handle('NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->server->handle('NOOP'));
         $this->assertStringStartsWith('235 ', $this->server->handle($this->plain()));
         $this->assertCount(1, $this->credentials);
     }
@@ -360,7 +364,7 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->assertStringStartsWith('501 ', $this->server->handle('AUTH'));
         $this->assertStringStartsWith('504 ', $this->server->handle('AUTH CRAM-MD5'));
-        $this->assertSame('250 OK', $this->server->handle('NOOP'));
+        $this->assertSame('250 2.0.0 OK', $this->server->handle('NOOP'));
         $this->assertSame([], $this->credentials);
     }
 

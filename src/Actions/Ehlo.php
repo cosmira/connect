@@ -18,7 +18,7 @@ class Ehlo extends Helo
         }
 
         $session->useExtendedGreeting();
-        $lines = [$config->hostname];
+        $lines = [$config->hostname, 'PIPELINING', 'SIZE '.$config->maxMessageBytes];
 
         if ($session->canStartTls() && ! $session->isSecure()) {
             $lines[] = 'STARTTLS';
@@ -28,6 +28,8 @@ class Ehlo extends Helo
             $lines[] = 'AUTH PLAIN LOGIN';
         }
 
-        return Status::SUCCESS->reply(...$lines);
+        array_push($lines, 'ENHANCEDSTATUSCODES', '8BITMIME', 'SMTPUTF8');
+
+        return Status::SUCCESS->reply(...$lines)->withoutEnhanced();
     }
 }

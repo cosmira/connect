@@ -19,8 +19,17 @@ class Rcpt implements Action
         }
 
         if (! preg_match('/^TO:[ \t]*(<.*)$/iD', $argument, $matches)
-            || ($path = EnvelopePath::parse($matches[1])) === null || $path->address === '' || $path->parameters !== '') {
+            || ($path = EnvelopePath::parse($matches[1])) === null
+            || $path->address === '') {
             return Status::PARAMETERS_ERROR->reply('RCPT TO:<address>');
+        }
+
+        $parameters = trim($path->parameters);
+
+        if ($parameters !== '') {
+            $token = (preg_split('/[ \t]+/', $parameters) ?: [''])[0];
+
+            return Status::MAIL_PARAMETER_UNSUPPORTED->reply('Unsupported option: '.$token);
         }
 
         $email = $path->address;
@@ -30,7 +39,14 @@ class Rcpt implements Action
             $alias = 'postmaster@'.$config->hostname;
             $email = strlen($alias) <= 254 ? $alias : 'postmaster';
         } else {
-            $email = $path->mailbox();
+            $hasNonAscii = preg_match('/[^\x00-\x7f]/', $path->address) === 1;
+            $allowUtf8 = $session->hasSmtpUtf8();
+
+            if ($hasNonAscii && ! $allowUtf8) {
+                return Status::MAILBOX_NAME_ERROR->reply('5.6.7 Must declare SMTPUTF8 to send unicode address');
+            }
+
+            $email = $path->mailbox($allowUtf8);
             if ($email !== null && preg_match('/^postmaster@/i', $email)) {
                 $email = 'postmaster'.substr($email, strlen('postmaster'));
             }
@@ -62,6 +78,6 @@ class Rcpt implements Action
 
         $session->addRecipient($email);
 
-        return Status::SUCCESS->reply();
+        return Status::SUCCESS->reply('2.1.5 Ok');
     }
 }

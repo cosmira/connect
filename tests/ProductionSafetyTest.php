@@ -45,11 +45,14 @@ class ProductionSafetyTest extends TestCase
         try {
             $server->receive("EHLO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\nbody\r\n.\r\nNOOP\r\n");
             $this->assertSame(1, $delivered);
-            $this->assertSame("250 Message received\r\n", $connection->writes[4]);
-            $this->assertStringStartsWith('421 ', $connection->writes[5]);
-            $this->assertCount(6, $connection->writes);
+            $this->assertSame("250 2.0.0 Message received\r\n", $connection->writes[4]);
+            $this->assertCount(5, $connection->writes);
             $this->assertTrue($connection->paused);
-            $this->assertTrue($connection->ended);
+            $this->assertFalse($connection->ended);
+            $connection->drain();
+            $this->assertSame("250 2.0.0 OK\r\n", $connection->writes[5]);
+            $this->assertCount(6, $connection->writes);
+            $this->assertFalse($connection->paused);
         } finally {
             $connection->close();
         }
@@ -60,10 +63,10 @@ class ProductionSafetyTest extends TestCase
         $connection = new SlowConnection;
         $server = new Server(new ReactSession($connection), new Configuration(fn () => null));
         $server->receive("NOOP\r\nNOOP\r\nQUIT\r\n");
-        $this->assertSame(["250 OK\r\n"], $connection->writes);
+        $this->assertSame(["250 2.0.0 OK\r\n"], $connection->writes);
         $this->assertTrue($connection->paused);
         $connection->drain();
-        $this->assertSame(["250 OK\r\n", "250 OK\r\n", "221 Bye\r\n"], $connection->writes);
+        $this->assertSame(["250 2.0.0 OK\r\n", "250 2.0.0 OK\r\n", "221 2.0.0 Bye\r\n"], $connection->writes);
         $this->assertTrue($connection->ended);
         $connection->close();
     }

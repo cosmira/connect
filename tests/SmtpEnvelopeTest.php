@@ -24,9 +24,9 @@ class SmtpEnvelopeTest extends TestCase
             return true;
         }));
         $server->handle('EHLO client.example');
-        $this->assertSame('250 OK', $server->handle('MAIL FROM:<'.$wire.'>'));
+        $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<'.$wire.'>'));
         $this->assertSame($expected, $session->getSender());
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<'.$wire.'>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<'.$wire.'>'));
         $this->assertSame([$expected], $seen);
         $this->assertSame([$expected], $session->getRecipients());
     }
@@ -134,9 +134,9 @@ class SmtpEnvelopeTest extends TestCase
         $session = new LocalSession;
         $server = new Server($session, new Configuration(fn () => null, maxRecipients: 1));
         $server->handle('EHLO client.example');
-        $this->assertSame('250 OK', $server->handle('MAIL FROM:<>'));
+        $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<>'));
         foreach (['User@example.com', '"User"@EXAMPLE.COM', '"U\\ser"@example.com'] as $address) {
-            $this->assertSame('250 OK', $server->handle('RCPT TO:<'.$address.'>'));
+            $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<'.$address.'>'));
         }
         $this->assertSame(['User@example.com'], $session->getRecipients());
         $this->assertStringStartsWith('501 ', $server->handle('RCPT TO:<>'));
@@ -154,7 +154,7 @@ class SmtpEnvelopeTest extends TestCase
             $this->assertStringStartsWith('451 ', $server->handle('RCPT TO:<other@example.com>'));
         });
         $this->assertSame(['known@example.com'], $session->getRecipients());
-        $this->assertSame('250 OK', $server->handle('RCPT TO:<known@example.com>'));
+        $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<known@example.com>'));
     }
 
     public static function unexpectedPolicyResults(): array

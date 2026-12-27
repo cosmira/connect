@@ -15,5 +15,22 @@ final readonly class IncomingMessage
         public ?string $authenticatedIdentity = null,
         public ?string $peerAddress = null,
         public ?DateTimeImmutable $receivedAt = null,
+        public bool $secure = false,
+        public string $protocol = 'ESMTP',
     ) {}
+
+    public function isTls(): bool
+    {
+        return $this->secure;
+    }
+
+    public function authenticated(): bool
+    {
+        return $this->authenticatedIdentity !== null;
+    }
+
+    public function authIdentity(): ?string
+    {
+        return $this->authenticatedIdentity;
+    }
 }

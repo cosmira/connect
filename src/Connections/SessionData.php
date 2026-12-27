@@ -6,6 +6,7 @@ trait SessionData
 {
     private ?string $clientHostname = null;
     private bool $extendedGreeting = false;
+    private bool $smtpUtf8 = false;
     private bool $authenticationRequired = false;
     private ?string $authenticatedIdentity = null;
     private ?string $sender = null;
@@ -36,6 +37,16 @@ trait SessionData
     public function hasExtendedGreeting(): bool
     {
         return $this->extendedGreeting;
+    }
+
+    public function useSmtpUtf8(): void
+    {
+        $this->smtpUtf8 = true;
+    }
+
+    public function hasSmtpUtf8(): bool
+    {
+        return $this->smtpUtf8;
     }
 
     public function requireAuthentication(): void
@@ -153,6 +164,7 @@ trait SessionData
         $this->recipients = [];
         $this->discardMessage();
         $this->awaitingData = false;
+        $this->smtpUtf8 = false;
     }
 
     public function export(): string
