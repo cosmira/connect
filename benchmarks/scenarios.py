@@ -498,35 +498,19 @@ async def run_soak_workers(duration, endpoints, pids, fixture, tls_context, coun
         nonlocal cycles_attempted, messages_accepted
         host, port = endpoints[kind]
         server_key = 'auth' if kind == 'auth' else 'open'
-        client = h.SMTPClient(host, port)
-        try:
-            await connect(client, kind)
-        except Exception as exc:
-            errors.append(f'{kind}[{index}] setup: {type(exc).__name__}: {exc}')
-            await client.close()
-            return
-        try:
-            while time.monotonic() < deadline:
-                cycles_attempted += 1
-                try:
-                    latency, _ = await client.send(h.SENDER, h.RECIPIENT, fixture.wire)
-                    latencies.append(latency)
-                    messages_accepted += 1
-                    accepted_by_server[server_key] += 1
-                except Exception as exc:
-                    errors.append(f'{kind}[{index}] delivery: {type(exc).__name__}: {exc}')
-                    await client.close()
-                    if time.monotonic() >= deadline:
-                        return
-                    client = h.SMTPClient(host, port)
-                    try:
-                        await connect(client, kind)
-                    except Exception as reconnect_exc:
-                        errors.append(f'{kind}[{index}] reconnect: {type(reconnect_exc).__name__}: {reconnect_exc}')
-                        await client.close()
-                        return
-        finally:
-            await client.close()
+        while time.monotonic() < deadline:
+            cycles_attempted += 1
+            client = h.SMTPClient(host, port)
+            try:
+                await connect(client, kind)
+                latency, _ = await client.send(h.SENDER, h.RECIPIENT, fixture.wire)
+                latencies.append(latency)
+                messages_accepted += 1
+                accepted_by_server[server_key] += 1
+                await client.quit()
+            except Exception as exc:
+                errors.append(f'{kind}[{index}] cycle: {type(exc).__name__}: {exc}')
+                await client.close()
 
     tasks = [asyncio.create_task(sampler())]
     for kind in ('plain', 'tls', 'auth'):
