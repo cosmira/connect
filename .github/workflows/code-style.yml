@@ -1,41 +1,44 @@
 name: Coding Guidelines
 
 on:
-  push: # (or pull requests)
+  push:
     paths:
       - '.github/workflows/**'
       - '**.php'
       - 'phpunit.xml'
+      - 'pint.json'
+      - 'composer.json'
+      - 'composer.lock'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '**.php'
+      - 'phpunit.xml'
+      - 'pint.json'
       - 'composer.json'
       - 'composer.lock'
 
+permissions:
+  contents: read
+
 jobs:
-  php-cs-fixer:
+  pint:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-        with:
-          ref: ${{ github.head_ref }}
 
-      - name: Setup PHP 🔧
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
+          php-version: '8.3'
+          extensions: dom, mbstring, openssl, xml, xmlwriter
           coverage: none
           tools: composer:v2
-        env:
-          COMPOSER_TOKEN: ${{ secrets.TOKEN }}
 
-      - name: Install Dependencies 🔧
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Run Pint
-        run: vendor/bin/pint
-
-      - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: Fixed code style
+      - name: Check code style
+        run: vendor/bin/pint --test
