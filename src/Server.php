@@ -12,6 +12,7 @@ use Cosmira\Connect\Protocol\Reply;
 use Cosmira\Connect\Protocol\Session;
 use Cosmira\Connect\Protocol\Status;
 use LogicException;
+use Psr\Log\LogLevel;
 use RuntimeException;
 use SensitiveParameter;
 
@@ -51,7 +52,7 @@ class Server
         $limiter = $authLimiter ?? new AuthLimiter($config->maxAuthAttempts, $config->authWindow);
         $this->auth = new Auth($limiter);
         $this->registry = Registry::create($this->auth, $config);
-        $this->message = new Message($config->onMessage, $config->hostname);
+        $this->message = new Message($config->onMessage, $config->hostname, $config);
         $this->session->onDrain(fn () => $this->receive(''));
     }
 
@@ -76,6 +77,9 @@ class Server
 
         $this->session->close();
         $this->session->reset();
+        $context = $this->config->context($this->session, ['reason' => $reason]);
+        $this->config->emit(Configuration::EVENT_TIMEOUT, $context);
+        $this->config->log(LogLevel::INFO, 'SMTP session timed out.', $context);
         $enhanced = $reason === 'Idle timeout' ? '4.4.2' : '4.3.2';
         $this->respond(Status::TEMP_SERVICE_UNAVAILABLE->reply($enhanced.' '.$reason));
     }
@@ -339,9 +343,13 @@ class Server
         try {
             return $this->message->handle($this->session, $line, $this->protocol());
         } catch (\Throwable) {
-            error_log('SMTP message buffer failed.');
             $this->dataFailure = Status::PROCESSING_ERROR;
             $this->session->discardMessage();
+            $context = $this->config->context($this->session, [
+                'reason' => 'message buffer failed',
+            ]);
+            $this->config->emit(Configuration::EVENT_ERROR, $context);
+            $this->config->log(LogLevel::ERROR, 'SMTP message buffer failed.', $context);
 
             return null;
         }

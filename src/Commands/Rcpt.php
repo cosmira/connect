@@ -8,6 +8,7 @@ use Cosmira\Connect\Protocol\EnvelopePath;
 use Cosmira\Connect\Protocol\Reply;
 use Cosmira\Connect\Protocol\Session;
 use Cosmira\Connect\Protocol\Status;
+use Psr\Log\LogLevel;
 use Throwable;
 use UnexpectedValueException;
 
@@ -26,27 +27,56 @@ class Rcpt implements Action
         $path = $this->parse($argument);
 
         if ($path === null) {
-            return Status::PARAMETERS_ERROR->reply(self::SYNTAX);
+            return $this->reject(
+                $session,
+                $config,
+                Status::PARAMETERS_ERROR->reply(self::SYNTAX),
+                'invalid syntax',
+            );
         }
 
         $reply = $this->rejectParameters($path);
 
         if ($reply !== null) {
-            return $reply;
+            return $this->reject(
+                $session,
+                $config,
+                $reply,
+                'unsupported parameters',
+                $path->address,
+            );
         }
 
         if ($this->undeclaredUnicode($session, $path)) {
-            return Status::MAILBOX_NAME_ERROR->reply(self::UNICODE);
+            return $this->reject(
+                $session,
+                $config,
+                Status::MAILBOX_NAME_ERROR->reply(self::UNICODE),
+                'undeclared SMTPUTF8',
+                $path->address,
+            );
         }
 
         $email = $this->resolve($session, $path, $config);
 
         if ($email === null) {
-            return Status::MAILBOX_NAME_ERROR->reply();
+            return $this->reject(
+                $session,
+                $config,
+                Status::MAILBOX_NAME_ERROR->reply(),
+                'invalid mailbox',
+                $path->address,
+            );
         }
 
         if ($this->isFull($session, $email, $config)) {
-            return Status::INSUFFICIENT_STORAGE->reply('Too many recipients');
+            return $this->reject(
+                $session,
+                $config,
+                Status::INSUFFICIENT_STORAGE->reply('Too many recipients'),
+                'too many recipients',
+                $email,
+            );
         }
 
         $reply = $this->accept($session, $email, $config);
@@ -138,11 +168,44 @@ class Rcpt implements Action
                 throw new UnexpectedValueException('Recipient callback must return a boolean.');
             }
         } catch (Throwable) {
-            error_log('SMTP recipient callback failed.');
+            $context = $config->context($session, [
+                'recipient' => $email,
+                'reason'    => 'recipient callback failed',
+            ]);
+            $config->emit(Configuration::EVENT_ERROR, $context);
+            $config->log(LogLevel::ERROR, 'SMTP recipient callback failed.', $context);
 
             return Status::PROCESSING_ERROR->reply();
         }
 
-        return $accepted ? null : Status::MAILBOX_UNAVAILABLE->reply();
+        return $accepted
+            ? null
+            : $this->reject(
+                $session,
+                $config,
+                Status::MAILBOX_UNAVAILABLE->reply(),
+                'rejected by recipient policy',
+                $email,
+            );
+    }
+
+    private function reject(
+        Session $session,
+        Configuration $config,
+        Reply $reply,
+        string $reason,
+        ?string $recipient = null,
+    ): Reply {
+        $extra = ['reason' => $reason];
+
+        if ($recipient !== null) {
+            $extra['recipient'] = $recipient;
+        }
+
+        $context = $config->context($session, $extra);
+        $config->emit(Configuration::EVENT_RECIPIENT_REJECTED, $context);
+        $config->log(LogLevel::INFO, 'SMTP recipient rejected.', $context);
+
+        return $reply;
     }
 }

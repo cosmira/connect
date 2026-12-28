@@ -36,6 +36,7 @@ class Listener
     /** @var array<int, ConnectionInterface> */
     private array $pending = [];
     private LimitingServer|SecureServer|null $socket = null;
+    private bool $shuttingDown = false;
 
     public function __construct(private Configuration $config)
     {
@@ -87,14 +88,20 @@ class Listener
             new SocketServer($host.':'.$config->port),
             $config->maxConnections,
         );
-        $socket->on(self::EVENT_ERROR, fn () => error_log(self::LISTENER_ERROR));
+        $socket->on(
+            self::EVENT_ERROR,
+            fn () => $this->reportError(self::LISTENER_ERROR, 'listener error'),
+        );
 
         $server = $config->implicitTls
             ? new SecureServer($socket, null, $config->tls?->context() ?? [])
             : $socket;
 
         if ($config->implicitTls) {
-            $server->on(self::EVENT_ERROR, fn () => error_log(self::HANDSHAKE_ERROR));
+            $server->on(
+                self::EVENT_ERROR,
+                fn () => $this->reportError(self::HANDSHAKE_ERROR, 'TLS handshake failed'),
+            );
         }
 
         $server->on(
@@ -102,6 +109,7 @@ class Listener
             fn (ConnectionInterface $connection) => $this->connect($connection),
         );
         $this->socket = $server;
+        $this->shuttingDown = false;
 
         return $server;
     }
@@ -117,6 +125,7 @@ class Listener
             return;
         }
 
+        $this->shuttingDown = true;
         $this->socket?->close();
         $this->socket = null;
 
@@ -201,12 +210,7 @@ class Listener
         }
 
         $this->connectionsPerIp[$peer] = ($this->connectionsPerIp[$peer] ?? 0) + 1;
-        $server = new Server($session, $this->config, $this->authLimiter);
-
-        if ($this->config->authenticate !== null) {
-            $server->requireAuthentication();
-        }
-
+        $server = $this->createServer($session);
         $serverId = spl_object_id($server);
         $this->servers[$serverId] = $server;
         $this->scheduleIdleTimer($serverId, $server);
@@ -218,16 +222,53 @@ class Listener
             self::EVENT_DATA,
             fn (string $chunk) => $this->onData($serverId, $server, $session, $chunk),
         );
-        $connection->on(self::EVENT_ERROR, fn () => error_log(self::TRANSPORT_ERROR));
+        $connection->on(
+            self::EVENT_ERROR,
+            fn () => $this->reportError(self::TRANSPORT_ERROR, 'transport error', $session),
+        );
         $connection->on(
             self::EVENT_CLOSE,
-            fn () => $this->closeSession($serverId, $peer, $deadline),
+            fn () => $this->closeSession($serverId, $peer, $deadline, $session),
         );
         $session->write($server->greeting());
 
         if ($prefetched !== '') {
             $this->onData($serverId, $server, $session, $prefetched);
         }
+    }
+
+    private function createServer(ReactSession $session): Server
+    {
+        $config = $this->config;
+        $server = new Server($session, $config, $this->authLimiter);
+
+        if ($config->authenticate !== null) {
+            $server->requireAuthentication();
+        }
+
+        $context = $config->context($session, ['reason' => 'connection accepted']);
+        $config->emit(Configuration::EVENT_CONNECT, $context);
+        $config->log('info', 'SMTP connection accepted.', $context);
+
+        return $server;
+    }
+
+    private function reportError(
+        string $message,
+        string $reason,
+        ?ReactSession $session = null,
+    ): void {
+        $config = $this->config;
+        $context = $session === null
+            ? [
+                'peer'         => null,
+                'sessionId'    => null,
+                'authIdentity' => null,
+                'reason'       => $reason,
+            ]
+            : $config->context($session, ['reason' => $reason]);
+        $config->emit(Configuration::EVENT_ERROR, $context);
+        $config->log('error', $message, $context);
     }
 
     private function onData(
@@ -252,8 +293,12 @@ class Listener
         );
     }
 
-    private function closeSession(int $serverId, string $peer, TimerInterface $deadline): void
-    {
+    private function closeSession(
+        int $serverId,
+        string $peer,
+        TimerInterface $deadline,
+        ReactSession $session,
+    ): void {
         if (! isset($this->servers[$serverId])) {
             return;
         }
@@ -269,6 +314,11 @@ class Listener
             unset($this->connectionsPerIp[$peer]);
         }
 
+        $config = $this->config;
+        $reason = $this->shuttingDown ? 'server shutdown' : 'connection closed';
+        $context = $config->context($session, ['peer' => $peer, 'reason' => $reason]);
+        $config->emit(Configuration::EVENT_CLOSE, $context);
+        $config->log('info', 'SMTP connection closed.', $context);
         $this->finishShutdown();
     }
 

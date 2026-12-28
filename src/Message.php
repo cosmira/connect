@@ -3,6 +3,7 @@
 namespace Cosmira\Connect;
 
 use Closure;
+use Cosmira\Connect\Protocol\Configuration;
 use Cosmira\Connect\Protocol\Hostname;
 use Cosmira\Connect\Protocol\IncomingMessage;
 use Cosmira\Connect\Protocol\Reply;
@@ -10,6 +11,7 @@ use Cosmira\Connect\Protocol\Session;
 use Cosmira\Connect\Protocol\Status;
 use DateTimeImmutable;
 use DateTimeZone;
+use Psr\Log\LogLevel;
 use Throwable;
 
 class Message
@@ -19,8 +21,11 @@ class Message
     /**
      * @param callable(IncomingMessage): void $onMessage Persist before returning; throw on failure.
      */
-    public function __construct(callable $onMessage, private string $hostname = 'localhost')
-    {
+    public function __construct(
+        callable $onMessage,
+        private string $hostname = 'localhost',
+        private ?Configuration $config = null,
+    ) {
         $this->onMessage = Closure::fromCallable($onMessage);
     }
 
@@ -61,12 +66,38 @@ class Message
                 protocol: $protocol,
             ));
 
+            if ($this->config !== null) {
+                $context = $this->config->context($session, [
+                    'sender'     => $sender,
+                    'recipients' => count($session->recipients),
+                ]);
+                $this->config->emit(Configuration::EVENT_MESSAGE, $context);
+                $this->config->log(LogLevel::INFO, 'SMTP message accepted.', $context);
+            }
+
             return Status::SUCCESS->reply('Message received');
         } catch (Throwable) {
-            error_log('SMTP message processing failed.');
+            $this->reportFailure($session, $sender);
 
             return Status::PROCESSING_ERROR->reply();
         }
+    }
+
+    private function reportFailure(Session $session, string $sender): void
+    {
+        if ($this->config === null) {
+            error_log('SMTP message processing failed.');
+
+            return;
+        }
+
+        $context = $this->config->context($session, [
+            'sender'     => $sender,
+            'recipients' => count($session->recipients),
+            'reason'     => 'message processing failed',
+        ]);
+        $this->config->emit(Configuration::EVENT_ERROR, $context);
+        $this->config->log(LogLevel::ERROR, 'SMTP message processing failed.', $context);
     }
 
     private function trace(

@@ -8,6 +8,7 @@ use Cosmira\Connect\Protocol\Configuration;
 use Cosmira\Connect\Protocol\Reply;
 use Cosmira\Connect\Protocol\Session;
 use Cosmira\Connect\Protocol\Status;
+use Psr\Log\LogLevel;
 use SensitiveParameter;
 use Throwable;
 
@@ -53,7 +54,12 @@ final class Auth implements Action
         if (! $this->limiter->attempt($session->getPeerAddress() ?? 'unknown')) {
             $session->close();
 
-            return Status::TEMPORARY_FAILURE->reply(self::TOO_MANY_ATTEMPTS);
+            return $this->fail(
+                $session,
+                $config,
+                Status::TEMPORARY_FAILURE->reply(self::TOO_MANY_ATTEMPTS),
+                'too many attempts',
+            );
         }
 
         $this->attempts++;
@@ -77,7 +83,9 @@ final class Auth implements Action
         if ($response === '*') {
             return $this->fail(
                 $session,
+                $config,
                 Status::PARAMETERS_ERROR->reply('5.7.0 Authentication canceled'),
+                'canceled',
             );
         }
 
@@ -86,7 +94,9 @@ final class Auth implements Action
         if ($decoded === null) {
             return $this->fail(
                 $session,
+                $config,
                 Status::PARAMETERS_ERROR->reply('5.5.2 Invalid authentication response'),
+                'invalid response',
             );
         }
 
@@ -140,14 +150,22 @@ final class Auth implements Action
         if (count($parts) !== 3 || $parts[1] === '' || $parts[2] === '') {
             return $this->fail(
                 $session,
+                $config,
                 Status::PARAMETERS_ERROR->reply('5.5.2 Invalid PLAIN response'),
+                'invalid PLAIN response',
             );
         }
 
         [$authorization, $username, $password] = $parts;
 
         if ($authorization !== '' && $authorization !== $username) {
-            return $this->fail($session, Status::AUTH_FAILED->reply());
+            return $this->fail(
+                $session,
+                $config,
+                Status::AUTH_FAILED->reply(),
+                'authorization mismatch',
+                $username,
+            );
         }
 
         return $this->verify($session, $username, $password, $config);
@@ -158,7 +176,9 @@ final class Auth implements Action
         if ($decoded === '' || str_contains($decoded, "\0")) {
             return $this->fail(
                 $session,
+                $config,
                 Status::PARAMETERS_ERROR->reply('5.5.2 Invalid LOGIN response'),
+                'invalid LOGIN response',
             );
         }
 
@@ -179,7 +199,9 @@ final class Auth implements Action
         if ($this->challenge !== 'password' || $username === null) {
             return $this->fail(
                 $session,
+                $config,
                 Status::PARAMETERS_ERROR->reply('5.5.2 No LOGIN challenge in progress'),
+                'no LOGIN challenge',
             );
         }
 
@@ -196,31 +218,74 @@ final class Auth implements Action
         $this->username = null;
 
         if (! $this->limiter->attempt('user:'.$username)) {
-            return $this->fail($session, Status::TEMPORARY_FAILURE->reply(self::TOO_MANY_ATTEMPTS));
+            return $this->fail(
+                $session,
+                $config,
+                Status::TEMPORARY_FAILURE->reply(self::TOO_MANY_ATTEMPTS),
+                'too many attempts',
+                $username,
+            );
         }
 
         try {
             $verify = $config->authenticate;
 
             if ($verify === null || $verify($username, $password) !== true) {
-                return $this->fail($session, Status::AUTH_FAILED->reply());
+                return $this->fail(
+                    $session,
+                    $config,
+                    Status::AUTH_FAILED->reply(),
+                    'invalid credentials',
+                    $username,
+                );
             }
         } catch (Throwable) {
             // Callback exception messages and traces may contain credentials.
-            error_log('SMTP authentication callback failed.');
+            $context = $config->context($session, [
+                'success'  => false,
+                'username' => $username,
+                'reason'   => 'callback failed',
+            ]);
+            $config->emit(Configuration::EVENT_ERROR, $context);
+            $config->log(LogLevel::ERROR, 'SMTP authentication callback failed.', $context);
 
-            return $this->fail($session, Status::TEMPORARY_FAILURE->reply());
+            return $this->fail(
+                $session,
+                $config,
+                Status::TEMPORARY_FAILURE->reply(),
+                'callback failed',
+                $username,
+            );
         }
 
         $session->authenticate($username);
+        $context = $config->context($session, ['success' => true, 'username' => $username]);
+        $config->emit(Configuration::EVENT_AUTH, $context);
+        $config->metrics()->authSucceeded();
+        $config->log(LogLevel::INFO, 'SMTP authentication succeeded.', $context);
 
         return Status::AUTH_SUCCESS->reply();
     }
 
-    private function fail(Session $session, Reply $response): Reply
-    {
+    private function fail(
+        Session $session,
+        Configuration $config,
+        Reply $response,
+        string $reason,
+        ?string $username = null,
+    ): Reply {
         $this->challenge = null;
         $this->username = null;
+        $extra = ['success' => false, 'reason' => $reason];
+
+        if ($username !== null) {
+            $extra['username'] = $username;
+        }
+
+        $context = $config->context($session, $extra);
+        $config->emit(Configuration::EVENT_AUTH, $context);
+        $config->metrics()->authFailed();
+        $config->log(LogLevel::WARNING, 'SMTP authentication failed.', $context);
 
         if ($this->attempts >= 5) {
             $session->close();

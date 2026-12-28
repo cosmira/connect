@@ -17,6 +17,7 @@ final class Configuration
 {
     private const LISTENER_ERROR = 'The listener requires an IP address and port from 0 to 65535.';
     private const PROXIES_ERROR = 'Trusted proxies must be IP addresses or CIDR ranges.';
+    private const ERROR_LEVEL = 'error';
     private const DEFAULTS = [
         'address'         => '127.0.0.1',
         'port'            => 2525,
@@ -34,13 +35,23 @@ final class Configuration
         'maxPerIp'        => 10,
         'implicitTls'     => false,
         'trustedProxies'  => [],
+        'onEvent'         => null,
     ];
 
     private const HOSTNAME_LITERAL = '/^\[(IPv6:)?([0-9a-f:.]+)\]$/iD';
 
+    public const EVENT_CONNECT = 'connect';
+    public const EVENT_CLOSE = 'close';
+    public const EVENT_AUTH = 'auth';
+    public const EVENT_MESSAGE = 'message';
+    public const EVENT_RECIPIENT_REJECTED = 'recipient.rejected';
+    public const EVENT_TIMEOUT = 'timeout';
+    public const EVENT_ERROR = 'error';
+
     public Closure $onMessage;
     public ?Closure $acceptRecipient;
     public ?Closure $authenticate;
+    public ?Closure $onEvent;
     public string $address;
     public int $port;
     public int $maxConnections;
@@ -56,6 +67,7 @@ final class Configuration
     public int $authWindow;
     public int $maxPerIp;
     public bool $implicitTls;
+    private Metrics $metrics;
 
     /** @var list<string> */
     public array $trustedProxies;
@@ -76,7 +88,41 @@ final class Configuration
             : Closure::fromCallable($acceptRecipient);
         $this->authenticate = $authenticate === null ? null : Closure::fromCallable($authenticate);
         self::validateHostname($hostname);
+        $this->metrics = new Metrics;
         $this->applyOptions($options);
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function emit(string $event, array $context = []): void
+    {
+        $this->metrics->observe($event);
+
+        if ($this->onEvent !== null) {
+            ($this->onEvent)($event, $context);
+        }
+    }
+
+    public function metrics(): Metrics
+    {
+        return $this->metrics;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function log(string $level, string $message, array $context = []): void
+    {
+        if ($this->logger !== null) {
+            $this->logger->log($level, $message, $context);
+
+            return;
+        }
+
+        if ($level === self::ERROR_LEVEL) {
+            error_log($message);
+        }
     }
 
     private static function validateHostname(string $hostname): void
@@ -116,6 +162,7 @@ final class Configuration
         }
 
         $values = $options + self::DEFAULTS;
+        $this->onEvent = self::eventOption($values);
         $this->applyNetwork($values);
         $this->applyLimits($values);
         $this->applyTimeouts($values);
@@ -156,6 +203,38 @@ final class Configuration
         $this->tlsTimeout = self::intOption($values, 'tlsTimeout');
         $this->closeTimeout = self::intOption($values, 'closeTimeout');
         $this->sessionTimeout = self::intOption($values, 'sessionTimeout');
+    }
+
+    /**
+     * @param array<string, mixed> $extra
+     *
+     * @return array<string, mixed>
+     */
+    public function context(Session $session, array $extra = []): array
+    {
+        return $extra + [
+            'peer'         => $session->getPeerAddress(),
+            'sessionId'    => spl_object_id($session),
+            'authIdentity' => $session->authIdentity,
+        ];
+    }
+
+    /**
+     * @param array<int|string, mixed> $values
+     */
+    private static function eventOption(array $values): ?Closure
+    {
+        $onEvent = $values['onEvent'];
+
+        if ($onEvent === null) {
+            return null;
+        }
+
+        if (! is_callable($onEvent)) {
+            throw new InvalidArgumentException('The event callback must be callable.');
+        }
+
+        return Closure::fromCallable($onEvent);
     }
 
     /**
