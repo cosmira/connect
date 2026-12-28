@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Laravel\Tests;
 
-use Cosmira\Connect\Laravel\ConnectManager;
+use Cosmira\Connect\Laravel\Server\ConnectManager;
 use React\EventLoop\Loop;
 use React\Socket\ConnectionInterface;
 use React\Socket\Connector;

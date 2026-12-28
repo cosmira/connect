@@ -44,3 +44,5 @@ jobs:
         run: vendor/bin/phpunit
       - name: Check code style
         run: vendor/bin/pint --test
+      - name: Check code quality
+        run: vendor/bin/soda --no-ansi

@@ -4,7 +4,9 @@ namespace Cosmira\Connect\Laravel;
 
 use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Laravel\Console\ServeCommand;
+use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Cosmira\Connect\Listener;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
 class ConnectServiceProvider extends ServiceProvider
@@ -15,17 +17,17 @@ class ConnectServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             ConnectManager::class,
-            fn ($app) => new ConnectManager($app, $app['config']),
+            fn (Container $app) => new ConnectManager($app, $app->make('config')),
         );
 
         $this->app->singleton(
             Configuration::class,
-            fn ($app) => $app->make(ConnectManager::class)->configuration(),
+            fn (Container $app) => $app->make(ConnectManager::class)->configuration(),
         );
 
         $this->app->singleton(
             Listener::class,
-            fn ($app) => $app->make(ConnectManager::class)->listener(),
+            fn (Container $app) => $app->make(ConnectManager::class)->listener(),
         );
     }
 

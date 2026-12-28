@@ -100,3 +100,15 @@ redirect_stderr=true
 Configure `tls.certificate`, `tls.private_key`, and optionally `tls.passphrase` to advertise STARTTLS. `AUTH` is available only over TLS; configuring an authentication handler without TLS is rejected. The bundled `LogMessageHandler` logs the envelope sender, recipients, size, client hostname, authenticated identity, and peer address at `connect.logging.level` and never logs the message body.
 
 Logging uses Laravel's PSR-3 logger. Set `connect.logging.channel` to target a specific log channel, or `connect.logging.enabled` to `false` to use a null logger.
+
+## Quality checks
+
+Run the package checks from `packages/laravel`:
+
+```shell
+composer test
+composer lint
+vendor/bin/soda --no-ansi
+```
+
+`vendor/bin/soda` runs the [Cosmira Soda](https://github.com/cosmira/soda) quality gate configured in `soda.php`. CI runs the same command and fails on any finding.

@@ -5,7 +5,7 @@ namespace Cosmira\Connect\Laravel\Tests;
 use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Connections\Session;
 use Cosmira\Connect\IncomingMessage;
-use Cosmira\Connect\Laravel\ConnectManager;
+use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Cosmira\Connect\Laravel\Tests\Fixtures\InvalidHandler;
 use Cosmira\Connect\Laravel\Tests\Fixtures\PasswordAuthenticationHandler;
 use Cosmira\Connect\Laravel\Tests\Fixtures\RecipientPolicyHandler;

@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Laravel\Console;
 
-use Cosmira\Connect\Laravel\ConnectManager;
+use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Illuminate\Console\Command;
 use React\EventLoop\Loop;
 use React\Socket\ServerInterface;

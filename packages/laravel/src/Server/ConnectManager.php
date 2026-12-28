@@ -1,6 +1,6 @@
 <?php
 
-namespace Cosmira\Connect\Laravel;
+namespace Cosmira\Connect\Laravel\Server;
 
 use Closure;
 use Cosmira\Connect\Configuration;
@@ -26,11 +26,14 @@ class ConnectManager
     public function configuration(array $overrides = []): Configuration
     {
         $config = array_replace_recursive($this->config->get('connect', []), $overrides);
+        $handlers = $config['handlers'] ?? [];
+        $logging = $config['logging'] ?? [];
+        $level = (string) ($logging['level'] ?? 'info');
 
         return new Configuration(
-            onMessage: $this->messageHandler($config),
-            acceptRecipient: $this->recipientHandler($config),
-            authenticate: $this->authenticationHandler($config),
+            onMessage: $this->messageHandler($handlers, $level),
+            acceptRecipient: $this->recipientHandler($handlers),
+            authenticate: $this->authenticationHandler($handlers),
             hostname: (string) $config['hostname'],
             tls: $this->tls($config['tls'] ?? []),
             address: (string) $config['address'],
@@ -80,63 +83,78 @@ class ConnectManager
         }
 
         if (! $certificate || ! $privateKey) {
-            throw new InvalidArgumentException('Both the TLS certificate and private key are required.');
+            throw new InvalidArgumentException(
+                'Both the TLS certificate and private key are required.',
+            );
         }
 
         return new Tls($certificate, $privateKey, $tls['passphrase'] ?? '');
     }
 
-    private function messageHandler(array $config): Closure
+    private function messageHandler(array $handlers, string $level): Closure
     {
-        $handler = array_key_exists('message', $config['handlers'] ?? [])
-            ? $config['handlers']['message']
-            : LogMessageHandler::class;
+        if (! array_key_exists('message', $handlers)) {
+            return $this->resolveHandler(
+                new LogMessageHandler($this->logger(), $level),
+                MessageHandler::class,
+                'handle',
+            );
+        }
+
+        $handler = $handlers['message'];
 
         if ($handler === null) {
-            throw new InvalidArgumentException('Configure a message handler in connect.handlers.message.');
+            throw new InvalidArgumentException(
+                'Configure a message handler in connect.handlers.message.',
+            );
         }
 
         if ($handler === LogMessageHandler::class) {
-            $handler = new LogMessageHandler(
-                $this->logger(),
-                (string) ($config['logging']['level'] ?? 'info'),
-            );
+            $handler = new LogMessageHandler($this->logger(), $level);
         }
 
         return $this->resolveHandler($handler, MessageHandler::class, 'handle');
     }
 
-    private function recipientHandler(array $config): ?Closure
+    private function recipientHandler(array $handlers): ?Closure
     {
-        $handler = $config['handlers']['recipient'] ?? null;
+        $handler = $handlers['recipient'] ?? null;
 
-        return $handler === null ? null : $this->resolveHandler($handler, RecipientHandler::class, 'accept');
+        if ($handler === null) {
+            return null;
+        }
+
+        return $this->resolveHandler($handler, RecipientHandler::class, 'accept');
     }
 
-    private function authenticationHandler(array $config): ?Closure
+    private function authenticationHandler(array $handlers): ?Closure
     {
-        $handler = $config['handlers']['authenticate'] ?? null;
+        $handler = $handlers['authenticate'] ?? null;
 
-        return $handler === null ? null : $this->resolveHandler($handler, AuthenticationHandler::class, 'authenticate');
+        if ($handler === null) {
+            return null;
+        }
+
+        return $this->resolveHandler($handler, AuthenticationHandler::class, 'authenticate');
     }
 
     private function resolveHandler(mixed $handler, string $contract, string $method): Closure
     {
-        if (is_string($handler) && class_exists($handler)) {
-            $handler = $this->container->make($handler);
+        $resolved = is_string($handler) && class_exists($handler)
+            ? $this->container->make($handler)
+            : $handler;
+
+        if ($resolved instanceof $contract) {
+            return Closure::fromCallable([$resolved, $method]);
         }
 
-        if ($handler instanceof $contract) {
-            return Closure::fromCallable([$handler, $method]);
-        }
-
-        if (is_callable($handler)) {
-            return Closure::fromCallable($handler);
+        if (is_callable($resolved)) {
+            return Closure::fromCallable($resolved);
         }
 
         throw new InvalidArgumentException(sprintf(
             'Handler [%s] must be callable or implement [%s].',
-            get_debug_type($handler),
+            get_debug_type($resolved),
             $contract,
         ));
     }

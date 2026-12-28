@@ -3,9 +3,9 @@
 namespace Cosmira\Connect\Laravel\Tests;
 
 use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Laravel\ConnectManager;
 use Cosmira\Connect\Laravel\ConnectServiceProvider;
 use Cosmira\Connect\Laravel\Handlers\LogMessageHandler;
+use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Cosmira\Connect\Listener;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
