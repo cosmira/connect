@@ -296,6 +296,23 @@ class SmtpProtocolTest extends TestCase
         $this->assertTrue($this->session->closed);
     }
 
+    public function test_pipelined_message_body_lines_do_not_count_as_commands(): void
+    {
+        $body = str_repeat("body line\r\n", 150);
+        $this->server->receive(
+            "EHLO client.example\r\nMAIL FROM:<sender@example.com>\r\nRCPT TO:<recipient@example.com>\r\n"
+            ."DATA\r\n".$body.".\r\n"
+        );
+
+        $this->assertFalse($this->session->closed);
+        $this->assertCount(1, $this->messages);
+        $this->assertStringContainsString($body, $this->messages[0]->content);
+        $this->assertSame(
+            '250 2.0.0 Message received',
+            $this->session->responses[count($this->session->responses) - 1]
+        );
+    }
+
     public function test_incoming_message_exposes_protocol_and_security_state(): void
     {
         $this->server->handle('EHLO client.example');

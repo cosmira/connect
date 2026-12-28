@@ -165,6 +165,7 @@ class Server
 
             $line = substr($this->buffer, 0, $end);
             $this->buffer = substr($this->buffer, $end + 2);
+            $processed = $this->countCommand($line, $processed);
             $this->handle($line);
 
             if ($this->session->closed || $this->upgradingTls) {
@@ -173,15 +174,22 @@ class Server
                 return false;
             }
 
-            if (
-                ++$processed > self::MAX_PIPELINED_COMMANDS
-                && str_contains($this->buffer, self::CRLF)
-            ) {
+            if ($this->pipelineOverflow($processed)) {
                 $this->rejectPipelinedFlood();
 
                 return false;
             }
         }
+    }
+
+    private function countCommand(string $line, int $processed): int
+    {
+        return $this->session->awaitingData && $line !== '.' ? $processed : $processed + 1;
+    }
+
+    private function pipelineOverflow(int $processed): bool
+    {
+        return $processed > self::MAX_PIPELINED_COMMANDS && str_contains($this->buffer, self::CRLF);
     }
 
     private function validatePendingLine(): void
