@@ -1,12 +1,22 @@
 {
     "name": "cosmira/connect",
-    "description": "SMTP server implemented in pure PHP",
+    "description": "SMTP receiver library for PHP",
     "type": "library",
     "keywords": [
         "smtp",
+        "mail",
+        "receiver",
         "server",
-        "email"
+        "esmtp",
+        "starttls",
+        "async",
+        "reactphp"
     ],
+    "homepage": "https://github.com/cosmira/connect",
+    "support": {
+        "issues": "https://github.com/cosmira/connect/issues",
+        "source": "https://github.com/cosmira/connect"
+    },
     "license": "MIT",
     "authors": [
         {
