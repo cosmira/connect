@@ -1,43 +1,39 @@
 # Connect
 
-An SMTP receiver for PHP 8.2+. Connect handles the protocol and hands each complete message to your application. Your application owns users, storage, MIME parsing, and message display.
+A small, RFC-correct SMTP receiver library for PHP 8.2+. Connect owns the SMTP conversation, TLS, authentication, rate limits, and message buffering; your application owns users, storage, and MIME parsing. It runs on ReactPHP and fits any event-driven PHP process, with an optional Laravel adapter.
 
-The `onMessage` callback is required. Connect sends `250` after the callback returns normally. An exception produces `451`, so the sending server can retry.
+- ESMTP extensions: `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`.
+- Transport security: STARTTLS and implicit TLS (SMTPS, RFC 8314) with TLS 1.2/1.3, certificate/key validation, and expiry checks.
+- Authentication: SASL `PLAIN` and `LOGIN` over TLS, per-IP and per-username throttling, pluggable shared limiter.
+- Operations: graceful shutdown on `SIGTERM`/`SIGINT`, PROXY protocol v1/v2 for trusted load balancers, PSR-3 logging, lifecycle events, and in-process metrics.
+- Quality: PHPUnit suite with deterministic fuzz tests, optional Postfix/swaks/Python interop tests, Psalm, Pint, and Soda gates.
 
-## Start a receiver
+Documentation:
 
-Install dependencies, then edit the `$config` array at the top of `server.php`:
+- [Security and authentication](docs/security.md)
+- [Protocol compatibility](docs/protocol-compatibility.md)
+- [Operations guide](docs/operations.md)
+- [Tests and line coverage](docs/test-coverage.md)
+- [Changelog](CHANGELOG.md) and [security policy](SECURITY.md)
+
+## Requirements
+
+PHP 8.2 or newer, `ext-openssl` for TLS, and Composer. `ext-pcntl` enables `SIGTERM`/`SIGINT` graceful shutdown in `Listener::run()`; without it the listener still runs and can be stopped programmatically with `Listener::stop()`. No PHP extensions are required for plaintext delivery without TLS.
 
 ```shell
 composer install
 ```
 
-The array contains the bind address, port, server hostname, TLS certificate configuration, resource limits, timeouts, and application callbacks. The launcher takes no command-line configuration file.
+## Quick start
 
-The default `onMessage` callback throws, so an unconfigured receiver returns `451` instead of acknowledging mail it cannot store. Replace that callback with your application's storage operation before sending mail.
-
-For development, put this callback after the array and before the listener starts. It writes one JSON record per message to a private directory:
+Edit the `$config` array in `server.php`. The array is unpacked into `new Configuration(...$config)`, so PHP validates unknown options and argument types. The default `onMessage` callback throws; replace it before accepting mail.
 
 ```php
+use Cosmira\Connect\Protocol\IncomingMessage;
+
 $config['onMessage'] = function (IncomingMessage $message): void {
-	$directory = __DIR__.'/messages';
-
-	if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
-		throw new RuntimeException('Cannot create the message directory.');
-	}
-
-	$record = json_encode([
-		'sender' => $message->sender,
-		'recipients' => $message->recipients,
-		'client_hostname' => $message->clientHostname,
-		'content_base64' => base64_encode($message->content),
-	], JSON_THROW_ON_ERROR);
-
-	$path = $directory.'/'.bin2hex(random_bytes(16)).'.json';
-
-	if (file_put_contents($path, $record, LOCK_EX) !== strlen($record)) {
-		throw new RuntimeException('Cannot save the message.');
-	}
+    // Persist the message durably before returning; throw on failure.
+    file_put_contents('/srv/mail/'.bin2hex(random_bytes(16)).'.eml', $message->content, LOCK_EX);
 };
 ```
 
@@ -46,212 +42,185 @@ Run the receiver and send a message:
 ```shell
 php server.php
 swaks --server 127.0.0.1 --port 2525 \
-  --from sender@example.com --to recipient@example.com \
-  --header 'Subject: Hello' --body 'Hello from Connect'
+    --from sender@example.com --to recipient@example.com \
+    --header 'Subject: Hello' --body 'Hello from Connect'
 ```
 
-The receiver prints its listening address. Decode `content_base64` in the stored record to read the EML, including MIME parts and attachments. Change `address` and `port` in the array to bind another interface.
+The receiver prints its listening address. `server.php` binds to `127.0.0.1:2525` by default. The callback runs synchronously on the event loop; commit the envelope and raw message before returning. An exception returns `451 4.3.0` so the sending server can retry.
 
-## Enable STARTTLS and AUTH
+## Message contract
 
-Follow [Configure STARTTLS and authentication](docs/security.md) to configure certificates, validate Laravel users, and require login before accepting mail. Password authentication is available only over TLS. The guide covers protocol states, errors, limits, and deployment checks.
+`onMessage` receives an immutable `Cosmira\Connect\Protocol\IncomingMessage`:
 
-## Connect a Laravel application
+| Property | Type | Meaning |
+| --- | --- | --- |
+| `sender` | `string` | Envelope sender, or `''` for a bounce |
+| `recipients` | `string[]` | Distinct accepted envelope recipients |
+| `content` | `string` | One prepended `Received` trace followed by the original unstuffed DATA bytes |
+| `clientHostname` | `string` | Validated HELO/EHLO hostname, or `unknown` if normalized input is invalid |
+| `authIdentity` | `?string` | Verified AUTH username, or `null`; `authIdentity()` returns the same value |
+| `authenticated()` | `bool` | True when AUTH succeeded on this connection |
+| `isTls()` / `secure` | `bool` | True when the message arrived over TLS |
+| `protocol` | `string` | `SMTP`, `ESMTP`, `ESMTPS`, `ESMTPSA`, `UTF8SMTP`, `UTF8SMTPS`, or `UTF8SMTPSA` |
+| `peerAddress` | `?string` | Transport peer IP or trusted PROXY client IP; `null` for in-memory sessions |
+| `receivedAt` | `?DateTimeImmutable` | UTC acceptance timestamp |
 
-Run the receiver as a long-lived Artisan command under your process manager. Bootstrap Laravel through Artisan, create the configuration, and run the listener.
+The trace uses the normalized client hostname, resolved peer address, protocol tag, configured server hostname, and UTC time. Existing headers, MIME boundaries, attachments, whitespace, and blank lines keep their exact bytes. Connect does not parse MIME, resolve reverse DNS, or authorize sender addresses.
 
-The following example assumes that your application provides `Mailbox` and `StoreIncomingMessage`. `StoreIncomingMessage::handle()` must commit the raw message and its envelope before returning.
+`MAIL FROM:<>` has an empty sender. Bcc recipients appear in the envelope and not necessarily in headers. SMTP can retry after an ambiguous disconnect, so make storage idempotent; never treat an untrusted `Message-ID` as a unique key.
+
+## Configuration
 
 ```php
-use App\Actions\StoreIncomingMessage;
-use App\Models\Mailbox;
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Connections\Tls;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\Session;
 
 $config = new Configuration(
-	onMessage: fn (IncomingMessage $message) => app(StoreIncomingMessage::class)->handle($message),
-	acceptRecipient: fn (string $email): bool => Mailbox::where('address', $email)->exists(),
-	hostname: 'smtp.example.com',
-	address: '127.0.0.1',
-	port: 2525,
+    onMessage: fn (IncomingMessage $message) => $store->save($message),
+    acceptRecipient: fn (string $address, Session $session): bool => $mailboxes->exists($address),
+    authenticate: fn (string $username, string $password): bool => $users->verify($username, $password),
+    tls: new Tls('/etc/connect/fullchain.pem', '/etc/connect/privkey.pem'),
+    hostname: 'smtp.example.com',
+    address: '127.0.0.1',
+    port: 2525,
+    maxMessageBytes: 25_000_000,
 );
 
 (new Listener($config))->run();
 ```
 
-`Listener` applies the connection limit, idle timer, error handlers, and configured transport timeouts. The same listener runs in `server.php`, Artisan, and integration tests.
-
-Store the envelope sender and recipients separately from the message headers. `MAIL FROM:<>` has an empty-string sender. Bcc recipients can appear in the envelope without appearing in a `To` or `Cc` header.
-
-`IncomingMessage` is an immutable snapshot. The callback can retain the object after Connect resets the session. Queue MIME parsing and indexing after durable storage succeeds. Returning a promise or starting an asynchronous write does not delay the SMTP reply: callbacks run synchronously.
-
-Recipient validation must return exactly `true` to accept a mailbox or `false` to return `550`. An exception or any other return type produces `451` and leaves previously accepted recipients intact. Strings, integers, objects, and promises cannot authorize a recipient. Without a validator, Connect accepts every syntactically valid recipient. Configure the validator before accepting mail for application users.
-
-MAIL and RCPT share the same SMTP address grammar. ASCII dot-string and quoted local parts, quoted escapes, and IPv4/IPv6 address literals are supported. Control bytes and non-ASCII mailbox names are rejected; SMTPUTF8 is not advertised. Domains are normalized to lowercase, local-part case is preserved, and redundant quotes and escapes are removed. For example, `"User"@EXAMPLE.COM` becomes `User@example.com`, while `"a<b"@example.com` remains quoted. Obsolete source routes are validated and discarded. Limits apply to the incoming path before normalization.
-
-SMTP can retry a message after an ambiguous disconnect, including a disconnect after storage succeeds. Make application processing idempotent. Do not treat an untrusted `Message-ID` header as a unique database key.
-
-## Protocol and API reference
-
-### Message contract
-
-| Property | Type | Meaning |
-| --- | --- | --- |
-| `sender` | `string` | SMTP envelope sender, or `''` for a bounce |
-| `recipients` | `string[]` | Distinct accepted envelope recipients |
-| `content` | `string` | EML with one new Received trace, followed by the original unstuffed DATA |
-| `clientHostname` | `string` | Untrusted hostname supplied by HELO or EHLO |
-| `authenticatedIdentity` | `?string` | Verified login username, or `null` |
-| `peerAddress` | `?string` | IP address from the transport, or `null` for an in-memory session |
-| `receivedAt` | `?DateTimeImmutable` | UTC acceptance timestamp; populated by the receiver |
-
-Connect prepends one `Received` field before invoking storage. Existing headers, MIME boundaries, encoded attachments, whitespace, and blank lines retain their original bytes. The trace uses the transport peer IP, configured server hostname, protocol, and UTC acceptance time. Connect does not parse MIME or authorize sender addresses.
-
-### Configuration and server
-
-```php
-$config = new Configuration(
-	onMessage: $storeMessage,
-	acceptRecipient: $mailboxExists, // Optional callable(string, Session): bool.
-	maxMessageBytes: 10_485_760,
-	hostname: 'smtp.example.com',
-	authenticate: $verifyCredentials, // Optional callable(string, string): bool.
-	tls: $tls, // Optional Tls certificate configuration.
-);
-
-$server = new Server($session, $config);
-```
-
-`Configuration` is immutable and shared across connections. PHP checks its constructor arguments. It validates hostnames, bind settings, positive limits, and timeouts once, before the listener starts. Authentication challenges belong to each connection's Auth action. Greeting mode, authentication policy, and the envelope belong to its Session. Buffers belong to the connection.
-
-`server.php` defines a plain array and passes it to `new Configuration(...$config)`. Unknown options are PHP errors, not entries in a separate configuration schema. `Listener` requires TLS when an authentication callback is configured and makes login mandatory in that mode.
+`Configuration` is immutable and shared across connections. Named callbacks and objects come first, followed by the settings below; unknown settings throw `InvalidArgumentException`.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `address` | `127.0.0.1` | IPv4 or IPv6 bind address |
-| `port` | `2525` | TCP port; `0` asks the OS for an available port |
-| `maxConnections` | `100` | Simultaneous connections and upper bound on temporary DATA files |
-| `maxConnectionsPerIp` | `10` | Simultaneous connections per transport peer IP within one listener |
-| `maxMessageBytes` | `10485760` | Maximum incoming DATA size |
-| `maxRecipients` | `100` | Distinct recipients per transaction |
-| `bufferMemoryBytes` | `65536` | DATA bytes retained in RAM before temporary disk |
-| `maxPendingBytes` | `65536` | Pending input allowed while output is blocked |
-| `idleTimeout` | `300` | Seconds without SMTP input |
-| `connectionTimeout` | `600` | Maximum connection lifetime in seconds, including TLS, AUTH, and DATA; incoming bytes never extend it |
-| `maxAuthAttempts` | `10` | AUTH exchanges allowed per peer IP within one listener's window |
-| `authWindow` | `60` | Seconds in the AUTH rate-limit window |
-| `tlsHandshakeTimeout` | `30` | Seconds allowed for a TLS handshake |
-| `closeTimeout` | `5` | Seconds allowed to flush a final reply |
+| `onMessage` | required | `callable(IncomingMessage): void`; throw to return `451` |
+| `acceptRecipient` | `null` | `callable(string, Session): bool`; only `true` accepts, `false` returns `550`, other results or exceptions return `451` |
+| `authenticate` | `null` | `callable(string, string): bool`; only `true` accepts. `Listener` requires TLS and mandatory AUTH when set |
+| `tls` | `null` | `Tls` certificate and private key; required for STARTTLS, implicit TLS, and AUTH |
+| `logger` | `null` | PSR-3 `LoggerInterface`; without it only errors go to `error_log()` |
+| `limiter` | `null` | `AuthLimiterInterface` shared across connections; defaults to an in-memory `AuthLimiter` |
+| `hostname` | `localhost` | FQDN or address literal used in greeting, EHLO, and `Received` |
+| `address` | `127.0.0.1` | Bind IP address |
+| `port` | `2525` | Bind port; `0` selects a free port |
+| `maxConnections` | `100` | Concurrent connections and temporary DATA files |
+| `maxPerIp` | `10` | Concurrent connections per resolved client IP |
+| `maxMessageBytes` | `10485760` | Maximum message size advertised via `SIZE` and enforced on MAIL and DATA |
+| `maxRecipients` | `100` | Distinct recipients per transaction; further recipients return `452` |
+| `bufferBytes` | `65536` | DATA retained in RAM before spooling to a temporary file |
+| `maxPendingBytes` | `65536` | Input buffered while output is backpressured; excess aborts the connection |
+| `idleTimeout` | `300` | Seconds without input before `421 4.4.2` |
+| `sessionTimeout` | `600` | Maximum lifetime of one connection in seconds |
+| `tlsTimeout` | `30` | TLS handshake and PROXY header timeout in seconds |
+| `closeTimeout` | `5` | Seconds to flush the final reply before closing |
+| `maxAuthAttempts` | `10` | AUTH attempts allowed per limiter key within `authWindow` |
+| `authWindow` | `60` | AUTH rate-limit window in seconds |
+| `implicitTls` | `false` | Serve SMTPS directly from connect; requires `tls`, hides STARTTLS, advertises AUTH immediately |
+| `trustedProxies` | `[]` | IP addresses or CIDR ranges allowed to send a PROXY v1/v2 header |
+| `onEvent` | `null` | `callable(string $event, array $context): void` lifecycle hook |
 
-Limits and timeouts are positive integers. One connection holds at most one temporary DATA buffer. Attachment count, saved-file retention, and application storage quotas belong to the MIME and storage callbacks.
+Limits and timeouts are positive integers. `Listener::listen()` returns the ReactPHP server without running the loop; `Listener::run()` binds, installs signal handlers when available, and runs the loop. `Listener::isRunning()` and `Listener::stop()` support programmatic lifecycle control. `Server` and `ReactSession` remain available for custom transport wiring; pass the same limiter instance and configure timers there yourself.
 
-`Listener::run()` binds and runs the event loop. `Listener::listen()` returns a ReactPHP server without running the loop. Low-level adapters can still construct `Server` and `ReactSession` directly. Pass `tls`, `closeTimeout`, and `tlsHandshakeTimeout` to `ReactSession` when using custom transport wiring.
+## ESMTP protocol
 
-`Listener` shares a bounded AUTH limiter across connections. For custom transport wiring, pass the same `AuthLimiter` as the third argument to each `Server`; the default limiter belongs only to that server. Custom adapters must also install connection and idle timers.
+EHLO advertises the supported extensions. Plaintext EHLO lists `PIPELINING`, `SIZE <limit>`, `STARTTLS`, `ENHANCEDSTATUSCODES`, `8BITMIME`, and `SMTPUTF8`. After TLS, `STARTTLS` disappears and `AUTH PLAIN LOGIN` appears when `authenticate` is configured. Implicit TLS advertises AUTH from the first EHLO.
 
-The listener closes excess per-IP connections before the SMTP greeting and TLS handshake. Every transport close releases its slot, including failed handshakes and timed-out transactions. The global connection limit still applies. IP counters use the socket peer address and are removed when its last connection closes. Clients behind one NAT or TCP proxy share a limit; tune `maxConnectionsPerIp` for that deployment. Each listener process has its own counters.
+| Extension | RFC | Behavior |
+| --- | --- | --- |
+| `PIPELINING` | 2920 | Commands can be sent in groups; replies stay in order. Commands after a DATA terminator are processed after the delivery reply, so pipelined `QUIT` receives `221`. More than 100 pipelined commands in one drain returns `421 4.7.0` and closes |
+| `SIZE` | 1870 | `MAIL FROM:<...> SIZE=n` rejects values above `maxMessageBytes` with `552 5.3.4`, invalid values with `501 5.5.4`, duplicates with `501`. DATA overflow returns `552 5.3.4` and closes |
+| `8BITMIME` | 6152 | `MAIL FROM:<...> BODY=7BIT` or `BODY=8BITMIME`; other values return `555 5.5.4`. Parameters require EHLO |
+| `SMTPUTF8` | 6531 | `MAIL FROM:<...> SMTPUTF8` enables UTF-8 local parts and domains; non-ASCII addresses without it return `553 5.1.3` |
+| `ENHANCEDSTATUSCODES` | 2034 | Every reply carries the RFC 3463 enhanced code matching Postfix conventions |
 
-`receive(string $chunk): void` accepts TCP chunks and buffers incomplete lines. Network adapters use this method. The receiver stops parsing when the transport reports backpressure and resumes after `drain`. Pending input is limited to 64 KiB while blocked; excess input aborts the connection.
+`HELO` and `EHLO` require a valid hostname or address literal; malformed arguments return `501 5.5.4`. Any unsupported MAIL parameter returns `555 5.5.4`. `AUTH=` xtext is parsed and discarded as an untrusted submitter assertion; it never changes the session identity.
 
-Wait for the final DATA reply before sending another command. Connect does not advertise PIPELINING. If bytes remain buffered after the DATA terminator, it preserves the delivery result, sends `421`, and closes without executing that tail. Ordinary TCP fragmentation within a message is supported.
-
-`handle(string $line): string` accepts one logical line, optionally ending in CRLF. It returns the SMTP reply and writes the reply through the session. Intermediate DATA lines return `''` and produce no wire reply. Network adapters must not call `handle()` with TCP chunks or write its returned response again.
-
-`LocalSession::$responses` contains replies for tests. `ReactSession` writes replies to the connection and ends the connection after QUIT. `Session::reset()` clears the transaction while preserving the greeting and connection state. `Session::export()` returns the current raw DATA content.
-
-### Actions and replies
-
-Command actions implement `Action::handle(Session $session, string $argument, Configuration $config): Reply`. They return protocol results without writing to the connection. `Server` writes each reply once. The internal DATA processor returns `null` while receiving content, which produces no wire reply.
-
-```php
-use Cosmira\Connect\Status;
-
-$reply = Status::SUCCESS->reply('Message received');
-
-$reply->status; // Status::SUCCESS
-(string) $reply; // "250 Message received"
-
-(string) Status::SUCCESS->reply('smtp.example.com', 'AUTH PLAIN LOGIN');
-// "250-smtp.example.com\r\n250 AUTH PLAIN LOGIN"
-```
-
-`Status` owns the codes and default messages. Custom text replaces the default message. `Reply` formats single-line and multiline results. The dispatcher checks the status enum instead of parsing a response string. The command registry is a map of command names to action classes, including STARTTLS, AUTH, and HELP. HELP uses the same registry. Actions receive the session, argument, and shared configuration directly.
-
-### Commands
+DATA recognizes only CRLF endings and a single dot terminator. Dot-stuffed lines lose one leading dot. A bare CR, bare LF, or NUL returns `554 5.5.2` and closes. Command lines are limited to 512 bytes; DATA lines to 1000 bytes; AUTH responses to 12,288 bytes. Overlong commands return `500 5.5.2`, overlong DATA lines return `552 5.3.4`, and both close the connection.
 
 | Command | Behavior |
 | --- | --- |
-| HELO, EHLO | Record the client hostname and reset the transaction |
-| MAIL FROM | Begin a transaction after a greeting, including `FROM:<>` |
-| RCPT TO | Validate and add a recipient after MAIL; normalize Postmaster aliases before application policy |
-| DATA | Begin message input after at least one accepted recipient |
-| RSET | Clear the transaction, preserving the greeting |
-| NOOP | Return `250` without changing state |
-| VRFY | Return `252` without claiming a mailbox exists |
-| STARTTLS | Upgrade the transport and require a fresh greeting |
-| AUTH | Authenticate with PLAIN or LOGIN over TLS |
-| HELP | List supported commands |
-| QUIT | Return `221` and close the connection |
+| `HELO`, `EHLO` | Validate and record client hostname; reset transaction |
+| `MAIL FROM` | Start transaction; validate path, encoding, and parameters |
+| `RCPT TO` | Validate path, normalize Postmaster, apply `acceptRecipient` |
+| `DATA` | Start message input after sender and at least one recipient |
+| `RSET` | Clear transaction, preserve greeting and authentication |
+| `NOOP` | Return `250 2.0.0 OK` without changing state |
+| `VRFY` | Return `252 2.5.2`; validate address and optional `SMTPUTF8` |
+| `EXPN` | `502 5.5.1 Command not implemented` |
+| `HELP [topic]` | List commands (`214 2.0.0`) or show syntax for a known topic; unknown topic `501 5.5.4` |
+| `STARTTLS` | Upgrade transport and require a fresh EHLO; not permitted in implicit TLS or active sessions |
+| `AUTH PLAIN\|LOGIN` | Authenticate over TLS using EHLO; see [security guide](docs/security.md) |
+| `QUIT` | `221 2.0.0 Bye` and close |
 
-Commands are case-insensitive. DATA ends only on a line containing a single dot. Connect removes one leading dot from each dot-stuffed line. A line ending in a dot is ordinary message content. Multiple transactions can share a connection.
+The command registry is map-driven in `Cosmira\Connect\Commands\Registry`; each action implements `Cosmira\Connect\Protocol\Action::handle(Session $session, string $argument, Configuration $config): Reply`. `Status` owns reply codes and enhanced status codes; `Reply` formats single and multiline replies. Internal dispatcher and tests compare `Reply::$status` instead of parsing text.
 
-EHLO advertises STARTTLS and AUTH according to the transport and configured callbacks. `MAIL FROM AUTH=` is supported when AUTH has been advertised. Valid xtext is parsed and discarded as an untrusted submitter assertion. SMTPUTF8, SIZE parameters, and other ESMTP extensions are not implemented. Envelope paths have a 254-byte content limit and local parts a 64-byte limit. Quoted local parts and IP literals are supported; obsolete source routes are validated and ignored.
+## AUTH, TLS, and rate limiting
 
-### Limits and failures
+See [docs/security.md](docs/security.md) for TLS setup, implicit TLS, AUTH exchange rules, certificate expiry warnings, PROXY trust boundaries, and threat model. Key defaults:
 
-| Limit or failure | Behavior |
-| --- | --- |
-| Message size | 10 MiB by default, configured with `maxMessageBytes` |
-| Size accounting | Decoded DATA bytes, including CRLF, excluding transparency dots and the terminator |
-| Oversized message | Discard the spool, stop reading, send `421`, and close without waiting for the terminating dot |
-| Recipients | `maxRecipients` distinct addresses per transaction; additional addresses return `452` |
-| Command line | 512 bytes including CRLF; AUTH responses permit 12,288 bytes; advertised MAIL AUTH adds 500 bytes to MAIL |
-| Pending input under backpressure | `maxPendingBytes`, then abort |
-| Graceful close | `closeTimeout` seconds to flush the final reply, then abort |
-| DATA buffer | First `bufferMemoryBytes` in RAM, then an automatically removed temporary file |
-| TLS handshake | `tlsHandshakeTimeout` seconds, then close without plaintext fallback |
-| AUTH failures | Five failed or canceled exchanges per connection, then close |
-| DATA line | 1000 bytes including CRLF, excluding an extra transparency dot |
-| Overlong line | Return `500` for commands or `552` for DATA, then close |
-| Bare LF, embedded CR, or NUL | Reject the line with `554`, then close |
-| Storage callback exception | Log a generic failure, return `451`, reset the transaction |
-| Recipient callback exception | Log a generic failure, return `451`, preserve the envelope |
-| CLI connections | At most `maxConnections` simultaneous connections |
-| CLI idle timeout | `idleTimeout` seconds without incoming data, then `421` and close |
+- Failed or canceled AUTH exchanges close the connection after five per connection.
+- The default in-memory limiter allows `maxAuthAttempts` attempts per `authWindow` seconds for each peer IP and for each `user:<name>` key. It holds at most 10,000 keys and shares state across connections of one listener.
+- For multi-worker deployments implement `Cosmira\Connect\Protocol\AuthLimiterInterface::attempt(string $key): bool` against Redis or a database and pass it as `limiter`.
 
-Incomplete messages spill to the system temporary directory instead of retaining the full DATA in RAM. Buffer failures are drained to the terminating dot and return `451` without invoking storage. At acceptance, `IncomingMessage::content` materializes the complete message as a string. Synchronous application callbacks block the event loop until they return. The listener enforces both inactivity and absolute connection deadlines. A connection cannot outlive `connectionTimeout` by trickling bytes or repeatedly completing commands and messages; reconnect to continue sending mail.
+## Logging, events, and metrics
 
-Connect is an application-facing SMTP receiver. Internet delivery, mailbox access through IMAP or POP3, spam filtering, DKIM, SPF, and DMARC belong to the surrounding mail infrastructure. The CLI defaults to loopback. Configure TLS, authentication policy, and application authorization before exposing a submission endpoint. See the [security guide](docs/security.md).
+Pass a PSR-3 logger as `logger` to receive structured entries. Messages never contain credentials, raw input, or exception text. The context contains `peer`, `sessionId`, `authIdentity`, plus an event-specific payload such as `reason`, `username`, `sender`, or recipient counts.
 
-Protocol behavior follows the relevant command, DATA, and line-limit rules in [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321). This package does not claim complete RFC conformance.
+`onEvent` receives the same context for:
 
-## Upgrade existing integrations
+| Event constant | Value | Context extras |
+| --- | --- | --- |
+| `Configuration::EVENT_CONNECT` | `connect` | `reason` |
+| `Configuration::EVENT_CLOSE` | `close` | `reason` (`connection closed` or `server shutdown`) |
+| `Configuration::EVENT_AUTH` | `auth` | `success`, optional `username`, optional `reason` |
+| `Configuration::EVENT_MESSAGE` | `message` | `sender`, `recipients` count |
+| `Configuration::EVENT_RECIPIENT_REJECTED` | `recipient.rejected` | `recipient` and reason |
+| `Configuration::EVENT_TIMEOUT` | `timeout` | `reason` |
+| `Configuration::EVENT_ERROR` | `error` | `reason` |
 
-Set `hostname` to your public FQDN or address literal and use `Server::greeting()` for the initial reply. The default `localhost` is for development. Accepted `content` now includes a new `Received` trace. Avoid adding a second trace for the same SMTP hop in the Laravel storage callback.
+`$config->metrics()->snapshot()` returns integer counters: `connectionsAccepted`, `connectionsClosed`, `activeConnections`, `messagesAccepted`, `recipientsRejected`, `authSuccesses`, `authFailures`, `timeouts`. Metrics cover one `Configuration`/listener process; aggregate them in your telemetry system.
 
-Domainless `Postmaster` maps to `postmaster@{hostname}` when that address fits the 254-byte mailbox limit. Otherwise, the recipient callback receives the special address `postmaster` for application resolution. Postmaster local parts and domains are normalized to lowercase before the recipient callback. Provision these aliases and Postmaster for your served domains in the application. The normal recipient policy still applies.
+## PROXY protocol
 
-Edit the inline array in `server.php` and launch it with `php server.php`. External configuration filenames and address arguments are no longer accepted. For an application entry point, pass the same settings to `new Configuration(...)` and run `Listener`, or use `new Server($session, $config)` for custom transport wiring. Automatic writes to the package's `tmp` directory have been removed.
+Set `trustedProxies` to the IP addresses or CIDR ranges of your load balancers to accept HAProxy PROXY v1 or v2 headers before the SMTP greeting. Trusted proxy headers supply the real client IP for `maxPerIp`, AUTH limiter keys, logs, and the `Received` trace. Invalid or oversized headers close the connection without a greeting. `PROXY UNKNOWN` and v2 `LOCAL` keep the socket peer. Leave `trustedProxies` empty unless a proxy strips or overwrites client-supplied PROXY headers; an untrusted client can otherwise spoof its address.
 
-Command actions have no constructor dependencies. Direct calls use `handle($session, $argument, $config)` and return `Reply` rather than strings. Compare `$reply->status` with `Status` and cast to string at the transport boundary. Replace `Status::response()` with `Status::reply()`. Custom reply text replaces the default text instead of being appended. `Server::handle()` continues to return the wire reply as a string.
+## Deployment and graceful shutdown
 
-Replace the socket data handler's `handle($chunk)` call with `receive($chunk)`. Remove any second write of the returned reply.
+`Listener::run()` handles `SIGTERM` and `SIGINT` when `pcntl` is available: it stops accepting connections, sends active sessions `421 4.3.2 Server shutting down`, stops reading, flushes final replies within `closeTimeout`, and exits the loop when sessions close. Process manager examples, systemd units, certificate rotation, and observability guidance live in [docs/operations.md](docs/operations.md).
 
-Replace `setAwaitingData(true)` with `beginData()`. Use `reset()` to abort a transaction. Custom `Session` implementations must implement the greeting mode, authentication policy, buffering, backpressure, peer address, TLS, authentication, restart, and abort methods declared by `Session`. `beginData()` accepts the memory threshold as an optional integer argument. `SessionData` supplies defaults for transports without TLS. `reset()` preserves authentication; `restart()` clears it.
+## Laravel adapter
 
-Read accepted messages from `IncomingMessage` inside the callback. The session is empty after acceptance or a storage failure. `addMessageLine()` now appends CRLF to each line, including the final content line.
+An optional Laravel integration lives under `packages/laravel` as `cosmira/connect-laravel` with a publishable `config/connect.php`, a service provider, a PSR-3 logger bridge, and the `connect:serve` Artisan command. The root library has no Laravel dependency.
 
-`MESSAGE` is no longer a wire command. Use DATA followed by content lines and a terminating dot.
+## Development and quality gates
 
-## Verify changes
+All checks must pass locally and in CI:
 
 ```shell
-vendor/bin/phpunit
-vendor/bin/pint --test
 composer validate --strict
-vendor/bin/psalm --no-cache --threads=1
+composer audit --no-interaction
+vendor/bin/pint --test
+vendor/bin/psalm --no-cache --threads=1 --no-progress
+vendor/bin/soda --no-ansi
+vendor/bin/phpunit --no-coverage
 ```
+
+Coverage, fuzzing, and interoperability details are in [docs/test-coverage.md](docs/test-coverage.md):
+
+```shell
+php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text
+vendor/bin/phpunit --no-coverage --group integration
+```
+
+`Soda` scans `src/` using `soda.php` and fails on any finding. CI runs PHPUnit on PHP 8.2–8.5 with lowest and stable dependencies, code style, static analysis, Soda, dependency audit, coverage, and optional Postfix/swaks/SMTP interop against a real listener.
+
+## Limitations
+
+Connect is an SMTP receiver library, not a mail server. It does not provide queues, durable storage, MIME parsing, DKIM/SPF/DMARC, spam filtering, IMAP/POP3, outbound delivery, sender authorization, reverse DNS, `BDAT`/`CHUNKING`, SASL mechanisms beyond `PLAIN` and `LOGIN`, client-certificate authentication, or certificate hot reload. Application callbacks block the event loop; benchmark them under your expected concurrency. Each listener process keeps its own limits and metrics, so multi-worker deployments need shared storage, shared `AuthLimiterInterface`, and external metrics aggregation.
+
+Protocol behavior is checked against [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321) and selected behaviors of Postfix `smtpd`; the mapping and intentional differences are documented in [docs/protocol-compatibility.md](docs/protocol-compatibility.md).
 
 ### Load testing
 
