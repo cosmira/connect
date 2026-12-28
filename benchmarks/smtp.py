@@ -26,6 +26,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 MIB = 1024 * 1024
 
 
+def quick_enabled(flag=False):
+    return flag or os.environ.get('BENCH_QUICK', '').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
 if sys.platform == 'darwin':
     class Usage(ctypes.Structure):
         _fields_ = [('uuid', ctypes.c_uint8 * 16)] + [(name, ctypes.c_uint64) for name in
@@ -275,11 +279,13 @@ def main():
     parser.add_argument('--source', default='/usr/libexec/postfix/smtp-source')
     parser.add_argument('--output', required=True, type=pathlib.Path)
     parser.add_argument('--suite', choices=['smoke', 'explore', 'repeat', 'attachments', 'soak', 'profile'], default='smoke')
+    parser.add_argument('--quick', action='store_true', help='scale workloads down for smoke runs (also BENCH_QUICK=1)')
     args = parser.parse_args()
+    quick = quick_enabled(args.quick)
     args.output.mkdir(parents=True)
     if shutil.disk_usage(args.output).free < 4 * 1024**3:
         raise SystemExit('At least 4 GiB free disk required')
-    metadata = {'platform': platform.platform(), 'cores': os.cpu_count(), 'load_average': os.getloadavg(),
+    metadata = {'quick': quick, 'platform': platform.platform(), 'cores': os.cpu_count(), 'load_average': os.getloadavg(),
                 'fd_limits': resource.getrlimit(resource.RLIMIT_NOFILE), 'cpu_calibration': calibrate(),
                 'sample_interval_seconds': .05, 'baseline_seconds': 1, 'recovery_seconds': 5,
                 'cpu_convention': '100 percent = one logical core', 'php_memory_limit': '512M',
@@ -298,17 +304,23 @@ def main():
     if args.suite == 'smoke':
         cases = [('attachment1m', 2, 4, 'files')]
     elif args.suite == 'explore':
-        cases = [('text64k', n, 10000, 'files') for n in [1, 20, 100, 250, 500, 750, 1000, 1500]]
+        counts = [1, 20] if quick else [1, 20, 100, 250, 500, 750, 1000, 1500]
+        cases = [('text64k', n, 200 if quick else 10000, 'files') for n in counts]
     elif args.suite == 'repeat':
-        cases = [('text64k', n, 10000, 'files') for _ in range(5) for n in [20, 100, 250]]
+        cases = [('text64k', n, 200 if quick else 10000, 'files')
+                 for _ in range(1 if quick else 5) for n in ([1, 20] if quick else [20, 100, 250])]
     elif args.suite == 'attachments':
-        cases = [(name, 100, count, 'files') for _ in range(5) for name, count in [('attachment1m', 500), ('attachment5m', 100)]]
-        cases += [('attachment1m', 20, 100, 'fsync') for _ in range(5)]
+        if quick:
+            cases = [('attachment1m', 2, 4, 'files'), ('attachment1m', 2, 2, 'fsync')]
+        else:
+            cases = [(name, 100, count, 'files') for _ in range(5) for name, count in [('attachment1m', 500), ('attachment5m', 100)]]
+            cases += [('attachment1m', 20, 100, 'fsync') for _ in range(5)]
     elif args.suite == 'soak':
-        cases = [('attachment1m', 100, 100, 'files')]
+        cases = [('attachment1m', 2 if quick else 100, 4 if quick else 100, 'files')]
     elif args.suite == 'profile':
-        cases = [('attachment1m', 20, 100, 'files')]
+        cases = [('attachment1m', 2 if quick else 20, 4 if quick else 100, 'files')]
     results = []
+    waves = (1 if quick else 5) if args.suite == 'soak' else 1
     for index, (name, clients, count, storage) in enumerate(cases):
         if shutil.disk_usage(args.output).free < 4 * 1024**3:
             print('Stopped: free disk safety bound', flush=True)
@@ -316,7 +328,7 @@ def main():
         label = f'{index:02}-{name}-c{clients}-{storage}'
         if args.suite == 'profile':
             label = 'profile-' + label
-        result = run_case(args.output, args.source, data[name], clients, count, storage, label, waves=5 if args.suite == 'soak' else 1)
+        result = run_case(args.output, args.source, data[name], clients, count, storage, label, waves=waves)
         results.append(result)
         (args.output/'results.json').write_text(json.dumps(results, indent=2)+'\n')
         if result['status'] != 'passed':
