@@ -2,9 +2,9 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -15,7 +15,7 @@ class ListenerTest extends TestCase
     #[DataProvider('peers')]
     public function test_peer_limits_are_independent_and_release_slots_on_close(string $peer, string $otherPeer): void
     {
-        $socket = (new Listener(new Configuration(fn () => null, port: 0, maxConnectionsPerIp: 1)))->listen();
+        $socket = (new Listener(new Configuration(fn () => null, port: 0, maxPerIp: 1)))->listen();
         $connections = [];
         $connect = function (?string $address) use ($socket, &$connections): SlowConnection {
             $connection = new class($address) extends SlowConnection
@@ -79,7 +79,7 @@ class ListenerTest extends TestCase
                 $messages[] = $message;
             },
             port: 0,
-            maxConnectionsPerIp: 1,
+            maxPerIp: 1,
             trustedProxies: ['127.0.0.1'],
         ));
         $socket = $listener->listen();
@@ -133,7 +133,7 @@ class ListenerTest extends TestCase
 
     public function test_trusted_proxy_v2_and_unknown_headers_are_handled_before_smtp(): void
     {
-        $listener = new Listener(new Configuration(fn () => null, port: 0, maxConnectionsPerIp: 1, trustedProxies: ['127.0.0.1']));
+        $listener = new Listener(new Configuration(fn () => null, port: 0, maxPerIp: 1, trustedProxies: ['127.0.0.1']));
         $socket = $listener->listen();
         $connections = [];
 
@@ -196,7 +196,7 @@ class ListenerTest extends TestCase
 
     public function test_untrusted_peer_cannot_spoof_the_client_address(): void
     {
-        $listener = new Listener(new Configuration(fn () => null, port: 0, maxConnectionsPerIp: 1, trustedProxies: ['127.0.0.1']));
+        $listener = new Listener(new Configuration(fn () => null, port: 0, maxPerIp: 1, trustedProxies: ['127.0.0.1']));
         $socket = $listener->listen();
         $connections = [];
 
@@ -246,7 +246,7 @@ class ListenerTest extends TestCase
 
     public function test_graceful_shutdown_notifies_active_and_pending_connections(): void
     {
-        $listener = new Listener(new Configuration(fn () => null, port: 0, maxConnectionsPerIp: 10, trustedProxies: ['127.0.0.1']));
+        $listener = new Listener(new Configuration(fn () => null, port: 0, maxPerIp: 10, trustedProxies: ['127.0.0.1']));
         $this->assertFalse($listener->isRunning());
         $listener->stop();
         $this->assertFalse($listener->isRunning());
@@ -291,7 +291,7 @@ class ListenerTest extends TestCase
         }
 
         $configPath = sys_get_temp_dir().'/connect-shutdown-'.bin2hex(random_bytes(8)).'.php';
-        file_put_contents($configPath, '<?php return new \\Cosmira\\Connect\\Configuration(port: 0, onMessage: fn () => null);');
+        file_put_contents($configPath, '<?php return new \\Cosmira\\Connect\\Protocol\\Configuration(port: 0, onMessage: fn () => null);');
         $process = proc_open(
             [PHP_BINARY, __DIR__.'/fixtures/listen.php', dirname(__DIR__).'/vendor/autoload.php', $configPath],
             [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']],

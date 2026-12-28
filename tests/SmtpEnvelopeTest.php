@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -25,10 +25,10 @@ class SmtpEnvelopeTest extends TestCase
         }));
         $server->handle('EHLO client.example');
         $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<'.$wire.'>'));
-        $this->assertSame($expected, $session->getSender());
+        $this->assertSame($expected, $session->sender);
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<'.$wire.'>'));
         $this->assertSame([$expected], $seen);
-        $this->assertSame([$expected], $session->getRecipients());
+        $this->assertSame([$expected], $session->recipients);
     }
 
     public static function validAddresses(): array
@@ -67,11 +67,11 @@ class SmtpEnvelopeTest extends TestCase
         }));
         $server->handle('EHLO client.example');
         $this->assertStringStartsWith('5', $server->handle('MAIL FROM:<'.$address.'>'));
-        $this->assertNull($session->getSender());
+        $this->assertNull($session->sender);
 
         $server->handle('MAIL FROM:<>');
         $this->assertStringStartsWith('5', $server->handle('RCPT TO:<'.$address.'>'));
-        $this->assertSame([], $session->getRecipients());
+        $this->assertSame([], $session->recipients);
         $this->assertSame(0, $calls);
     }
 
@@ -111,7 +111,7 @@ class SmtpEnvelopeTest extends TestCase
                     }
                     $this->assertStringStartsWith('5', $server->handle($command.'<'.$address.'>'), "Byte $byte");
                     $this->assertSame(0, $calls);
-                    $this->assertSame([], $session->getRecipients());
+                    $this->assertSame([], $session->recipients);
                 }
             }
         }
@@ -125,7 +125,7 @@ class SmtpEnvelopeTest extends TestCase
             $server->handle('EHLO client.example');
             $server->handle('MAIL FROM:<>');
             $this->assertStringStartsWith('501 ', $server->handle('RCPT TO:'.$separator.'<user@example.com>'));
-            $this->assertSame([], $session->getRecipients());
+            $this->assertSame([], $session->recipients);
         }
     }
 
@@ -138,7 +138,7 @@ class SmtpEnvelopeTest extends TestCase
         foreach (['User@example.com', '"User"@EXAMPLE.COM', '"U\\ser"@example.com'] as $address) {
             $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<'.$address.'>'));
         }
-        $this->assertSame(['User@example.com'], $session->getRecipients());
+        $this->assertSame(['User@example.com'], $session->recipients);
         $this->assertStringStartsWith('501 ', $server->handle('RCPT TO:<>'));
     }
 
@@ -153,7 +153,7 @@ class SmtpEnvelopeTest extends TestCase
         $this->assertLogs('SMTP recipient callback failed.', function () use ($server) {
             $this->assertStringStartsWith('451 ', $server->handle('RCPT TO:<other@example.com>'));
         });
-        $this->assertSame(['known@example.com'], $session->getRecipients());
+        $this->assertSame(['known@example.com'], $session->recipients);
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<known@example.com>'));
     }
 

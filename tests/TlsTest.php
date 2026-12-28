@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Connections\ReactSession;
-use Cosmira\Connect\Tls;
+use Cosmira\Connect\Connections\Tls;
+use Cosmira\Connect\ReactSession;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use React\Socket\ConnectionInterface;
@@ -136,9 +136,9 @@ class TlsTest extends TestCase
         $session->startTls(function () {
             $this->fail('The fake connection cannot complete a real TLS handshake.');
         });
-        $this->assertFalse($session->isClosed());
+        $this->assertFalse($session->closed);
         $this->assertIsCallable($drain);
         $drain();
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\AuthLimiter;
+use Cosmira\Connect\Protocol\AuthLimiter;
 use PHPUnit\Framework\TestCase;
 
 class AuthLimiterTest extends TestCase

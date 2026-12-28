@@ -3,7 +3,7 @@
 namespace Cosmira\Connect\Tests;
 
 use Closure;
-use Cosmira\Connect\Connections\LocalSession;
+use Cosmira\Connect\Protocol\LocalSession;
 
 class TlsSession extends LocalSession
 {

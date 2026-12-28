@@ -2,9 +2,9 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,8 +34,8 @@ class SmtpCompatibilityTest extends TestCase
         $server = $this->encryptedServer($session);
         $server->handle('AUTH PLAIN '.base64_encode("\0user@example.com\0password"));
         $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<sender@example.com> AUTH='.$submitter));
-        $this->assertSame('sender@example.com', $session->getSender());
-        $this->assertSame('user@example.com', $session->getAuthenticatedIdentity());
+        $this->assertSame('sender@example.com', $session->sender);
+        $this->assertSame('user@example.com', $session->authIdentity);
     }
 
     public static function validSubmitters(): array
@@ -48,7 +48,7 @@ class SmtpCompatibilityTest extends TestCase
         $session = new TlsSession;
         $server = $this->encryptedServer($session);
         $this->assertSame('250 2.1.0 Ok', $server->handle('MAIL FROM:<> AUTH=asserted@example.com'));
-        $this->assertNull($session->getAuthenticatedIdentity());
+        $this->assertNull($session->authIdentity);
     }
 
     #[DataProvider('invalidSubmitters')]
@@ -57,7 +57,7 @@ class SmtpCompatibilityTest extends TestCase
         $session = new TlsSession;
         $server = $this->encryptedServer($session);
         $this->assertStringStartsWith('501 ', $server->handle('MAIL FROM:<> AUTH='.$submitter));
-        $this->assertNull($session->getSender());
+        $this->assertNull($session->sender);
     }
 
     public static function invalidSubmitters(): array
@@ -71,7 +71,7 @@ class SmtpCompatibilityTest extends TestCase
         $server = new Server($session, new Configuration(fn () => null, authenticate: fn () => true));
         $server->handle('EHLO client.example');
         $this->assertStringStartsWith('555 ', $server->handle('MAIL FROM:<> AUTH=<>'));
-        $this->assertNull($session->getSender());
+        $this->assertNull($session->sender);
     }
 
     public function test_auth_extends_the_mail_command_line_limit_by_500_octets(): void
@@ -83,7 +83,7 @@ class SmtpCompatibilityTest extends TestCase
         $this->assertSame('250 2.1.0 Ok', $server->handle($line));
         $server->handle('RSET');
         $this->assertStringStartsWith('500 ', $server->handle($line.'a'));
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
     }
 
     #[DataProvider('postmasterAddresses')]
@@ -121,7 +121,7 @@ class SmtpCompatibilityTest extends TestCase
         $server->handle('MAIL FROM:<>');
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<PoStMaStEr>'));
         $this->assertSame([$expected], $seen);
-        $this->assertSame([$expected], $session->getRecipients());
+        $this->assertSame([$expected], $session->recipients);
     }
 
     public static function postmasterHostnames(): array
@@ -150,7 +150,7 @@ class SmtpCompatibilityTest extends TestCase
         $server->handle('MAIL FROM:<>');
         $this->assertStringStartsWith('550 ', $server->handle('RCPT TO:<Postmaster>'));
         $this->assertSame(['postmaster'], $seen);
-        $this->assertSame([], $session->getRecipients());
+        $this->assertSame([], $session->recipients);
         $this->assertStringStartsWith('553 ', $server->handle('RCPT TO:<u@'.$hostname.'>'));
         $this->assertSame(['postmaster'], $seen);
     }
@@ -164,7 +164,7 @@ class SmtpCompatibilityTest extends TestCase
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<one@example.com>'));
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<two@example.com>'));
         $this->assertStringStartsWith('452 ', $server->handle('RCPT TO:<three@example.com>'));
-        $this->assertSame(['one@example.com', 'two@example.com'], $session->getRecipients());
+        $this->assertSame(['one@example.com', 'two@example.com'], $session->recipients);
     }
 
     public function test_postmaster_does_not_bypass_recipient_authorization(): void
@@ -242,7 +242,7 @@ class SmtpCompatibilityTest extends TestCase
         }));
         $server->receive("HELO attacker);with;ESMTPSA\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n.\r\n");
         $this->assertSame('501 5.5.4 HELO/EHLO hostname', $session->responses[0]);
-        $this->assertNull($session->getClientHostname());
+        $this->assertNull($session->clientHostname);
         $this->assertSame([], $messages);
         $server->receive("EHLO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n.\r\n");
         $this->assertCount(1, $messages);
@@ -266,11 +266,11 @@ class SmtpCompatibilityTest extends TestCase
             $server->receive("HELO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\nbody\r\n");
         });
         $this->assertCount(4, $session->responses);
-        $this->assertTrue($session->isAwaitingData());
+        $this->assertTrue($session->awaitingData);
         $server->receive("MAIL FROM:<injected@example.com>\r\n.\r\n");
         $server->receive("NOOP\r\n");
         $this->assertStringStartsWith('451 ', $session->responses[4]);
         $this->assertSame('250 2.0.0 OK', $session->responses[5]);
-        $this->assertNull($session->getSender());
+        $this->assertNull($session->sender);
     }
 }

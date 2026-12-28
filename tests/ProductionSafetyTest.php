@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\ReactSession;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\ReactSession;
 use Cosmira\Connect\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,14 +20,14 @@ class ProductionSafetyTest extends TestCase
         $session = new ReactSession($connection);
         $server = new Server($session, new Configuration(function () {
             $this->fail('A disconnected transaction must never reach storage.');
-        }, bufferMemoryBytes: 1));
+        }, bufferBytes: 1));
         $server->receive("EHLO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\nbody\r\n");
         $this->assertSame("body\r\n", $session->getMessage());
         $connection->close();
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
         $this->assertSame('', $session->getMessage());
-        $this->assertNull($session->getSender());
-        $this->assertSame([], $session->getRecipients());
+        $this->assertNull($session->sender);
+        $this->assertSame([], $session->recipients);
         $server->receive(".\r\nNOOP\r\n");
         $this->assertCount(4, $connection->writes);
     }

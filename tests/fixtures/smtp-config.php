@@ -1,8 +1,8 @@
 <?php
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
-use Cosmira\Connect\Tls;
+use Cosmira\Connect\Connections\Tls;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
 
 return new Configuration(
     port: 0,
@@ -19,7 +19,7 @@ return new Configuration(
         $record = json_encode([
             'sender'     => $message->sender,
             'recipients' => $message->recipients,
-            'identity'   => $message->authenticatedIdentity,
+            'identity'   => $message->authIdentity,
             'content'    => base64_encode($message->content),
         ], JSON_THROW_ON_ERROR)."\n";
 

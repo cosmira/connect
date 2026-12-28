@@ -2,9 +2,9 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,24 +42,24 @@ class SmtpProtocolTest extends TestCase
 
         foreach (['SIZE=0', 'SIZE=010', 'SIZE=10485760'] as $parameter) {
             $this->assertSame('250 2.1.0 Ok', $this->server->handle("MAIL FROM:<sender@example.com> $parameter"));
-            $this->assertSame('sender@example.com', $this->session->getSender());
+            $this->assertSame('sender@example.com', $this->session->sender);
             $this->server->handle('RSET');
         }
 
         foreach (['SIZE=abc', 'SIZE=', 'SIZE=-1', 'SIZE', 'SIZE=1 SIZE=2', 'SIZE=1 SIZE=abc'] as $parameter) {
             $this->assertEnhanced('501', $this->server->handle("MAIL FROM:<sender@example.com> $parameter"));
-            $this->assertNull($this->session->getSender());
+            $this->assertNull($this->session->sender);
         }
 
         $this->assertSame('552 5.3.4 Message size exceeds fixed limit', $this->server->handle('MAIL FROM:<sender@example.com> SIZE=10485761'));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
     }
 
     public function test_size_parameter_requires_extended_greeting(): void
     {
         $this->server->handle('HELO client.example');
         $this->assertSame('555 5.5.4 Unsupported option: SIZE=1', $this->server->handle('MAIL FROM:<sender@example.com> SIZE=1'));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
     }
 
     public function test_body_parameter_accepts_only_supported_values(): void
@@ -73,7 +73,7 @@ class SmtpProtocolTest extends TestCase
 
         foreach (['BODY=BINARYMIME', 'BODY=', 'BODY', 'BODY=8BITMIME extra'] as $parameter) {
             $this->assertEnhanced('555', $this->server->handle("MAIL FROM:<sender@example.com> $parameter"));
-            $this->assertNull($this->session->getSender());
+            $this->assertNull($this->session->sender);
         }
 
         $this->assertEnhanced('501', $this->server->handle('MAIL FROM:<sender@example.com> BODY=7BIT BODY=8BITMIME'));
@@ -86,12 +86,12 @@ class SmtpProtocolTest extends TestCase
         $this->ehlo();
 
         $this->assertEnhanced('553', $this->server->handle('MAIL FROM:<тест@example.com>'));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
 
         $this->assertSame('250 2.1.0 Ok', $this->server->handle('MAIL FROM:<тест@example.com> SMTPUTF8'));
-        $this->assertSame('тест@example.com', $this->session->getSender());
+        $this->assertSame('тест@example.com', $this->session->sender);
         $this->assertSame('250 2.1.5 Ok', $this->server->handle('RCPT TO:<получатель@example.com>'));
-        $this->assertSame(['получатель@example.com'], $this->session->getRecipients());
+        $this->assertSame(['получатель@example.com'], $this->session->recipients);
         $this->assertStringStartsWith('354 3.0.0 ', $this->server->handle('DATA'));
         $this->assertSame('250 2.0.0 Message received', $this->server->handle('.'));
         $this->assertStringContainsString('with UTF8SMTP;', $this->messages[0]->content);
@@ -105,7 +105,7 @@ class SmtpProtocolTest extends TestCase
 
         $this->server->handle('RSET');
         $this->assertSame('250 2.1.0 Ok', $this->server->handle('MAIL FROM:<user@пример.рф> SMTPUTF8'));
-        $this->assertSame('user@пример.рф', $this->session->getSender());
+        $this->assertSame('user@пример.рф', $this->session->sender);
 
         foreach (['SMTPUTF8=1', 'SMTPUTF8 SMTPUTF8'] as $parameters) {
             $this->server->handle('RSET');
@@ -117,14 +117,14 @@ class SmtpProtocolTest extends TestCase
     {
         $this->ehlo();
         $this->assertEnhanced('553', $this->server->handle("MAIL FROM:<bad\xc3\x28@example.com> SMTPUTF8"));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
     }
 
     public function test_ascii_paths_remain_strict_without_smtputf8(): void
     {
         $this->ehlo();
         $this->assertSame('250 2.1.0 Ok', $this->server->handle('MAIL FROM:<Mixed.Case@Example.COM>'));
-        $this->assertSame('Mixed.Case@example.com', $this->session->getSender());
+        $this->assertSame('Mixed.Case@example.com', $this->session->sender);
         $this->server->handle('RSET');
         $this->assertEnhanced('553', $this->server->handle('MAIL FROM:<a@@b>'));
         $this->server->handle('RSET');
@@ -138,20 +138,20 @@ class SmtpProtocolTest extends TestCase
 
         if ($valid) {
             $this->assertSame('250 localhost', $reply);
-            $this->assertSame($hostname, $this->session->getClientHostname());
+            $this->assertSame($hostname, $this->session->clientHostname);
         } else {
             $this->assertEnhanced('501', $reply);
-            $this->assertNull($this->session->getClientHostname());
+            $this->assertNull($this->session->clientHostname);
         }
 
         $reply = $this->server->handle("EHLO $hostname");
 
         if ($valid) {
             $this->assertStringStartsWith('250-', $reply);
-            $this->assertTrue($this->session->hasExtendedGreeting());
+            $this->assertTrue($this->session->extendedGreeting);
         } else {
             $this->assertEnhanced('501', $reply);
-            $this->assertFalse($this->session->hasExtendedGreeting());
+            $this->assertFalse($this->session->extendedGreeting);
         }
     }
 
@@ -182,7 +182,7 @@ class SmtpProtocolTest extends TestCase
     public function test_invalid_ehlo_does_not_enable_extended_features(): void
     {
         $this->assertEnhanced('501', $this->server->handle('EHLO bad_host.example'));
-        $this->assertFalse($this->session->hasExtendedGreeting());
+        $this->assertFalse($this->session->extendedGreeting);
         $this->assertEnhanced('503', $this->server->handle('MAIL FROM:<sender@example.com> SIZE=1'));
         $this->assertSame('250 localhost', $this->server->handle('HELO client.example'));
         $this->assertEnhanced('555', $this->server->handle('MAIL FROM:<sender@example.com> SIZE=1'));
@@ -259,7 +259,7 @@ class SmtpProtocolTest extends TestCase
             '500 5.5.2 Syntax error, command unrecognized',
             '250 2.0.0 OK',
         ], $this->session->responses);
-        $this->assertFalse($this->session->isClosed());
+        $this->assertFalse($this->session->closed);
     }
 
     public function test_error_limit_closes_with_421(): void
@@ -269,7 +269,7 @@ class SmtpProtocolTest extends TestCase
         }
 
         $this->assertSame('421 4.7.0 Too many errors', $this->server->handle('NOOP'));
-        $this->assertTrue($this->session->isClosed());
+        $this->assertTrue($this->session->closed);
     }
 
     public function test_repeated_noop_commands_count_toward_the_junk_limit(): void
@@ -285,7 +285,7 @@ class SmtpProtocolTest extends TestCase
         }
 
         $this->assertSame('421 4.7.0 Too many errors', $this->server->handle('NOOP'));
-        $this->assertTrue($this->session->isClosed());
+        $this->assertTrue($this->session->closed);
     }
 
     public function test_excessive_pipelined_commands_close_the_connection(): void
@@ -293,7 +293,7 @@ class SmtpProtocolTest extends TestCase
         $this->server->receive(str_repeat("NOOP\r\n", 102));
 
         $this->assertSame('421 4.7.0 Too many pipelined commands', $this->session->responses[count($this->session->responses) - 1]);
-        $this->assertTrue($this->session->isClosed());
+        $this->assertTrue($this->session->closed);
     }
 
     public function test_incoming_message_exposes_protocol_and_security_state(): void

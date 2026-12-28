@@ -2,8 +2,8 @@
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 
 $servers = [];

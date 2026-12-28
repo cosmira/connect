@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Connections\ReactSession;
+use Cosmira\Connect\ReactSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use React\Socket\ConnectionInterface;
@@ -45,11 +45,11 @@ class ReactSessionTest extends TestCase
         $connection->expects($this->never())->method('write');
         $session = new ReactSession($connection);
         $session->authenticate('user@example.com');
-        $session->setClientHostname('client.example');
+        $session->clientHostname = 'client.example';
         $session->abort();
-        $this->assertTrue($session->isClosed());
-        $this->assertNull($session->getAuthenticatedIdentity());
-        $this->assertNull($session->getClientHostname());
+        $this->assertTrue($session->closed);
+        $this->assertNull($session->authIdentity);
+        $this->assertNull($session->clientHostname);
         $this->assertSame(['resume', 'close'], $events);
     }
 

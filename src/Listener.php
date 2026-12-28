@@ -2,29 +2,40 @@
 
 namespace Cosmira\Connect;
 
-use Cosmira\Connect\Connections\ReactSession;
-use InvalidArgumentException;
+use Cosmira\Connect\Protocol\AuthLimiter;
+use Cosmira\Connect\Protocol\AuthLimiterInterface;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\ProxyProtocol;
 use LogicException;
 use React\EventLoop\Loop;
 use React\EventLoop\TimerInterface;
 use React\Socket\ConnectionInterface;
 use React\Socket\LimitingServer;
 use React\Socket\SecureServer;
-use React\Socket\ServerInterface;
 use React\Socket\SocketServer;
 use SensitiveParameter;
 
 class Listener
 {
-    private AuthLimiter $authLimiter;
+    private const EVENT_CONNECTION = 'connection';
+    private const EVENT_DATA = 'data';
+    private const LISTENER_ERROR = 'SMTP listener error.';
+    private const HANDSHAKE_ERROR = 'SMTP TLS handshake failed.';
+    private const TRANSPORT_ERROR = 'SMTP transport error.';
+    private const EVENT_ERROR = 'error';
+    private const EVENT_CLOSE = 'close';
+
+    private AuthLimiterInterface $authLimiter;
 
     /** @var array<string, int> */
     private array $connectionsPerIp = [];
     /** @var array<int, Server> */
     private array $servers = [];
+    /** @var array<int, TimerInterface> */
+    private array $idleTimers = [];
     /** @var array<int, ConnectionInterface> */
     private array $pending = [];
-    private ?ServerInterface $socket = null;
+    private LimitingServer|SecureServer|null $socket = null;
 
     public function __construct(private Configuration $config)
     {
@@ -36,7 +47,8 @@ class Listener
             throw new LogicException('Implicit TLS requires a TLS configuration.');
         }
 
-        $this->authLimiter = new AuthLimiter($config->maxAuthAttempts, $config->authWindow);
+        $this->authLimiter = $config->limiter
+            ?? new AuthLimiter($config->maxAuthAttempts, $config->authWindow);
     }
 
     public function run(): void
@@ -65,22 +77,30 @@ class Listener
         }
     }
 
-    public function listen(): ServerInterface
+    public function listen(): LimitingServer|SecureServer
     {
         $config = $this->config;
-        $address = str_contains($config->address, ':') ? '['.$config->address.']' : $config->address;
-        $socket = new LimitingServer(new SocketServer($address.':'.$config->port), $config->maxConnections);
-        $socket->on('error', fn () => error_log('SMTP listener error.'));
+        $host = str_contains($config->address, ':')
+            ? '['.$config->address.']'
+            : $config->address;
+        $socket = new LimitingServer(
+            new SocketServer($host.':'.$config->port),
+            $config->maxConnections,
+        );
+        $socket->on(self::EVENT_ERROR, fn () => error_log(self::LISTENER_ERROR));
 
-        $server = $socket;
+        $server = $config->implicitTls
+            ? new SecureServer($socket, null, $config->tls?->context() ?? [])
+            : $socket;
 
         if ($config->implicitTls) {
-            $server = new SecureServer($socket, null, $config->tls?->context() ?? []);
-            $server->on('error', fn () => error_log('SMTP TLS handshake failed.'));
+            $server->on(self::EVENT_ERROR, fn () => error_log(self::HANDSHAKE_ERROR));
         }
 
-        $server->on('connection', fn (ConnectionInterface $connection) => $this->connect($connection));
-
+        $server->on(
+            self::EVENT_CONNECTION,
+            fn (ConnectionInterface $connection) => $this->connect($connection),
+        );
         $this->socket = $server;
 
         return $server;
@@ -118,14 +138,23 @@ class Listener
     {
         $config = $this->config;
         $peer = ReactSession::peerAddress($connection);
+        $trusted = $config->trustedProxies !== []
+            && $peer !== null
+            && ProxyProtocol::trusts($peer, $config->trustedProxies);
 
-        if ($config->trustedProxies !== [] && $peer !== null && ProxyProtocol::trusts($peer, $config->trustedProxies)) {
+        if ($trusted) {
             $this->readProxyHeader($connection);
 
             return;
         }
 
-        $this->startSession($connection, new ReactSession($connection, $config->tls, $config->closeTimeout, $config->tlsHandshakeTimeout));
+        $session = new ReactSession(
+            $connection,
+            $config->tls,
+            $config->closeTimeout,
+            $config->tlsTimeout,
+        );
+        $this->startSession($connection, $session);
     }
 
     private function readProxyHeader(ConnectionInterface $connection): void
@@ -134,78 +163,37 @@ class Listener
         $id = spl_object_id($connection);
         $parser = new ProxyProtocol;
         $this->pending[$id] = $connection;
-        /** @var null|TimerInterface $timer */
-        $timer = null;
-        /** @var null|callable(string): void $onData */
-        $onData = null;
-        /** @var null|callable(): void $onClose */
-        $onClose = null;
-
-        $cleanup = function () use (&$onData, &$onClose, &$timer, $id, $connection): void {
-            if ($timer !== null) {
-                Loop::cancelTimer($timer);
-                $timer = null;
-            }
-
-            if ($onData !== null) {
-                $connection->removeListener('data', $onData);
-            }
-
-            if ($onClose !== null) {
-                $connection->removeListener('close', $onClose);
-            }
-
-            unset($this->pending[$id]);
-        };
-
-        $fail = function () use ($cleanup, $connection): void {
-            $cleanup();
-            $connection->close();
-            $this->finishShutdown();
-        };
-
-        $onClose = function () use ($cleanup): void {
-            $cleanup();
-            $this->finishShutdown();
-        };
-
-        $onData = function (#[SensitiveParameter] string $chunk) use ($parser, $connection, $config, $cleanup, $fail): void {
-            try {
-                $complete = $parser->feed($chunk);
-            } catch (InvalidArgumentException) {
-                $fail();
-
-                return;
-            }
-
-            if (! $complete) {
-                return;
-            }
-
-            $cleanup();
-            $session = new ReactSession(
-                $connection,
-                $config->tls,
-                $config->closeTimeout,
-                $config->tlsHandshakeTimeout,
-                $parser->address(),
-            );
-            $this->startSession($connection, $session, $parser->remainder());
-        };
-
-        $connection->pause();
-        $connection->on('close', $onClose);
-        $connection->on('data', $onData);
-        $timer = Loop::addTimer($config->tlsHandshakeTimeout, $fail);
-        $connection->resume();
+        $handshake = new ProxyHandshake(
+            $connection,
+            $parser,
+            $config->tlsTimeout,
+            function (string $remainder) use ($config, $connection, $id, $parser): void {
+                unset($this->pending[$id]);
+                $session = new ReactSession(
+                    $connection,
+                    $config->tls,
+                    $config->closeTimeout,
+                    $config->tlsTimeout,
+                    $parser->address(),
+                );
+                $this->startSession($connection, $session, $remainder);
+            },
+            function () use ($id): void {
+                unset($this->pending[$id]);
+                $this->finishShutdown();
+            },
+        );
+        $handshake->start();
     }
 
-    private function startSession(ConnectionInterface $connection, ReactSession $session, string $prefetched = ''): void
-    {
-        $config = $this->config;
+    private function startSession(
+        ConnectionInterface $connection,
+        ReactSession $session,
+        string $prefetched = '',
+    ): void {
         $peer = $session->getPeerAddress();
 
-        if ($peer === null || ($this->connectionsPerIp[$peer] ?? 0) >= $config->maxConnectionsPerIp) {
+        if ($peer === null || ($this->connectionsPerIp[$peer] ?? 0) >= $this->config->maxPerIp) {
             $session->abort();
             $this->finishShutdown();
 
@@ -213,53 +201,87 @@ class Listener
         }
 
         $this->connectionsPerIp[$peer] = ($this->connectionsPerIp[$peer] ?? 0) + 1;
-        $server = new Server($session, $config, $this->authLimiter);
+        $server = new Server($session, $this->config, $this->authLimiter);
 
-        if ($config->authenticate !== null) {
+        if ($this->config->authenticate !== null) {
             $server->requireAuthentication();
         }
 
         $serverId = spl_object_id($server);
         $this->servers[$serverId] = $server;
-
-        $timeout = fn () => $server->timeout();
-        $timer = Loop::addTimer($config->idleTimeout, $timeout);
-        $deadline = Loop::addTimer($config->connectionTimeout, fn () => $server->timeout('Connection time limit exceeded'));
-        $closed = false;
-
-        $onData = function (#[SensitiveParameter] string $chunk) use ($server, $session, $config, $timeout, &$timer): void {
-            Loop::cancelTimer($timer);
-            $server->receive($chunk);
-
-            if (! $session->isClosed()) {
-                $timer = Loop::addTimer($config->idleTimeout, $timeout);
-            }
-        };
-
-        $connection->on('data', $onData);
-        $connection->on('error', fn () => error_log('SMTP transport error.'));
-        $connection->on('close', function () use (&$closed, &$timer, $deadline, $serverId, $peer): void {
-            if ($closed) {
-                return;
-            }
-
-            $closed = true;
-            Loop::cancelTimer($timer);
-            Loop::cancelTimer($deadline);
-            unset($this->servers[$serverId]);
-
-            if (($this->connectionsPerIp[$peer] ?? 0) > 0 && --$this->connectionsPerIp[$peer] === 0) {
-                unset($this->connectionsPerIp[$peer]);
-            }
-
-            $this->finishShutdown();
-        });
-
+        $this->scheduleIdleTimer($serverId, $server);
+        $deadline = Loop::addTimer(
+            $this->config->sessionTimeout,
+            fn () => $server->timeout('Connection time limit exceeded'),
+        );
+        $connection->on(
+            self::EVENT_DATA,
+            fn (string $chunk) => $this->onData($serverId, $server, $session, $chunk),
+        );
+        $connection->on(self::EVENT_ERROR, fn () => error_log(self::TRANSPORT_ERROR));
+        $connection->on(
+            self::EVENT_CLOSE,
+            fn () => $this->closeSession($serverId, $peer, $deadline),
+        );
         $session->write($server->greeting());
 
         if ($prefetched !== '') {
-            $onData($prefetched);
+            $this->onData($serverId, $server, $session, $prefetched);
         }
+    }
+
+    private function onData(
+        int $serverId,
+        Server $server,
+        ReactSession $session,
+        #[SensitiveParameter] string $chunk,
+    ): void {
+        $this->cancelIdleTimer($serverId);
+        $server->receive($chunk);
+
+        if (! $session->closed) {
+            $this->scheduleIdleTimer($serverId, $server);
+        }
+    }
+
+    private function scheduleIdleTimer(int $serverId, Server $server): void
+    {
+        $this->idleTimers[$serverId] = Loop::addTimer(
+            $this->config->idleTimeout,
+            fn () => $server->timeout(),
+        );
+    }
+
+    private function closeSession(int $serverId, string $peer, TimerInterface $deadline): void
+    {
+        if (! isset($this->servers[$serverId])) {
+            return;
+        }
+
+        Loop::cancelTimer($deadline);
+        $this->cancelIdleTimer($serverId);
+        unset($this->servers[$serverId]);
+        $remaining = ($this->connectionsPerIp[$peer] ?? 0) - 1;
+
+        if ($remaining > 0) {
+            $this->connectionsPerIp[$peer] = $remaining;
+        } else {
+            unset($this->connectionsPerIp[$peer]);
+        }
+
+        $this->finishShutdown();
+    }
+
+    private function cancelIdleTimer(int $serverId): void
+    {
+        $timer = $this->idleTimers[$serverId] ?? null;
+
+        if ($timer === null) {
+            return;
+        }
+
+        Loop::cancelTimer($timer);
+        unset($this->idleTimers[$serverId]);
     }
 
     private function finishShutdown(): void

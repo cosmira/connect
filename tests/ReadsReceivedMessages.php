@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\IncomingMessage;
 
 trait ReadsReceivedMessages
 {

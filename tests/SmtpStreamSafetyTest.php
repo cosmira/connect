@@ -2,9 +2,9 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -31,8 +31,8 @@ class SmtpStreamSafetyTest extends TestCase
         $this->assertSame(["Subject: First\r\n\r\nbody\r\n"], array_slice($messages, 0, 1));
         $this->assertSame(['250 2.1.0 Ok', '250 2.1.5 Ok', '354 3.0.0 Start mail input; end with <CRLF>.<CRLF>', '250 2.0.0 Message received'], array_slice($session->responses, 1, 4));
         $this->assertSame($extra, array_slice($session->responses, 5));
-        $this->assertSame($closed, $session->isClosed());
-        $this->assertSame($sender, $session->getSender());
+        $this->assertSame($closed, $session->closed);
+        $this->assertSame($sender, $session->sender);
     }
 
     public static function postDataCommands(): array
@@ -56,7 +56,7 @@ class SmtpStreamSafetyTest extends TestCase
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive(self::ENVELOPE."body\r\n.\r\nNO");
         $this->assertCount(5, $session->responses);
-        $this->assertFalse($session->isClosed());
+        $this->assertFalse($session->closed);
         $server->receive("OP\r\n");
         $this->assertSame('250 2.0.0 OK', $session->responses[5]);
         $this->assertCount(6, $session->responses);
@@ -71,7 +71,7 @@ class SmtpStreamSafetyTest extends TestCase
         });
         $this->assertStringStartsWith('451 ', $session->responses[4]);
         $this->assertSame('250 2.0.0 OK', $session->responses[5]);
-        $this->assertFalse($session->isClosed());
+        $this->assertFalse($session->closed);
     }
 
     #[DataProvider('invalidDataEndings')]
@@ -88,10 +88,10 @@ class SmtpStreamSafetyTest extends TestCase
             $server->receive(substr($attack, 0, $split));
             $server->receive(substr($attack, $split));
 
-            $this->assertTrue($session->isClosed(), "Split $split");
+            $this->assertTrue($session->closed, "Split $split");
             $this->assertCount(5, $session->responses);
             $this->assertStringStartsWith('554 ', $session->responses[4]);
-            $this->assertNull($session->getSender());
+            $this->assertNull($session->sender);
             $this->assertSame('', $session->getMessage());
         }
     }
@@ -114,7 +114,7 @@ class SmtpStreamSafetyTest extends TestCase
             $messages = [];
             $server = new Server($session, new Configuration(function (IncomingMessage $message) use (&$messages) {
                 $messages[] = [$message->sender, $message->recipients, $this->originalContent($message)];
-            }, bufferMemoryBytes: 16));
+            }, bufferBytes: 16));
             $server->receive(self::ENVELOPE);
             $stuffed = preg_replace('/^\./m', '..', $content);
             foreach (str_split($stuffed.".\r\n", $chunkSize) as $chunk) {
@@ -124,7 +124,7 @@ class SmtpStreamSafetyTest extends TestCase
             $this->assertSame([['', ['user@example.com'], $content]], $messages, "Chunk size $chunkSize");
             $this->assertSame('250 2.0.0 Message received', $session->responses[4]);
             $this->assertSame('', $session->getMessage());
-            $this->assertFalse($session->isClosed());
+            $this->assertFalse($session->closed);
         }
     }
 
@@ -144,6 +144,6 @@ class SmtpStreamSafetyTest extends TestCase
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive("QUIT\r\nQUIT\r\nNOOP\r\n");
         $this->assertSame(['221 2.0.0 Bye'], $session->responses);
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
     }
 }

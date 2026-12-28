@@ -2,9 +2,9 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use PHPUnit\Framework\TestCase;
 
@@ -70,7 +70,7 @@ class SmtpFullCycleTest extends TestCase
         $this->assertSame([], $session->responses);
         $server->receive("\n");
         $this->assertSame(['250 2.0.0 OK'], $session->responses);
-        $this->assertFalse($session->isClosed());
+        $this->assertFalse($session->closed);
     }
 
     public function test_nul_in_data_is_rejected_without_calling_the_application(): void
@@ -80,7 +80,7 @@ class SmtpFullCycleTest extends TestCase
             $this->fail('NUL is not allowed in SMTP DATA.');
         }));
         $server->receive("HELO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\nbody\0smuggled\r\n.\r\n");
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
         $this->assertSame('', $session->getMessage());
         $this->assertStringStartsWith('554 ', $session->responses[4]);
     }
@@ -90,7 +90,7 @@ class SmtpFullCycleTest extends TestCase
         $session = new LocalSession;
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive(str_repeat('x', 511));
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
         $this->assertStringStartsWith('500 ', $session->responses[0]);
     }
 
@@ -99,8 +99,8 @@ class SmtpFullCycleTest extends TestCase
         $session = new LocalSession;
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive("HELO client.example\nMAIL FROM:<>\r\n");
-        $this->assertTrue($session->isClosed());
-        $this->assertNull($session->getSender());
+        $this->assertTrue($session->closed);
+        $this->assertNull($session->sender);
         $this->assertStringStartsWith('554 ', $session->responses[0]);
     }
 
@@ -114,7 +114,7 @@ class SmtpFullCycleTest extends TestCase
         $server->receive("HELO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n");
         $line = '..'.str_repeat('a', 997);
         $server->receive($line."\r");
-        $this->assertFalse($session->isClosed());
+        $this->assertFalse($session->closed);
         $server->receive("\n.\r\n");
         $this->assertSame([substr($line, 1)."\r\n"], $messages);
     }
@@ -127,7 +127,7 @@ class SmtpFullCycleTest extends TestCase
         }));
         $server->receive("HELO client.example\r\nMAIL FROM:<>\r\nRCPT TO:<user@example.com>\r\nDATA\r\n");
         $server->receive(str_repeat('a', 999)."\r\n.\r\n");
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
         $this->assertSame('', $session->getMessage());
         $this->assertStringStartsWith('552 ', $session->responses[4]);
     }

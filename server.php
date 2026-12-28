@@ -1,8 +1,8 @@
 <?php
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
 
 require __DIR__.'/vendor/autoload.php';
 
@@ -12,15 +12,15 @@ $config = [
     'hostname'             => 'localhost',
     'tls'                  => null, // new \Cosmira\Connect\Tls('/etc/connect/fullchain.pem', '/etc/connect/privkey.pem')
     'maxConnections'       => 100, // Also bounds simultaneous temporary DATA files.
-    'maxConnectionsPerIp'  => 10,
+    'maxPerIp'             => 10,
     'maxMessageBytes'      => 10_485_760,
     'maxRecipients'        => 100,
-    'bufferMemoryBytes'    => 65_536,
+    'bufferBytes'          => 65_536,
     'maxPendingBytes'      => 65_536,
     'idleTimeout'          => 300,
-    'tlsHandshakeTimeout'  => 30,
+    'tlsTimeout'           => 30,
     'closeTimeout'         => 5,
-    'connectionTimeout'    => 600,
+    'sessionTimeout'       => 600,
     'maxAuthAttempts'      => 10,
     'authWindow'           => 60,
     'authenticate'         => null,

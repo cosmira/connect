@@ -95,7 +95,7 @@ class SmtpTlsIntegrationTest extends TestCase
         $this->maxMessageBytes = $settings['maxMessageBytes'] ?? 10_485_760;
         $path = self::$directory.'/custom-config.php';
         file_put_contents($path, '<?php $base = require '.var_export(self::$directory.'/config.php', true).'; '
-            .'return new \\Cosmira\\Connect\\Configuration(...array_replace(get_object_vars($base), '.var_export($settings, true).'));');
+            .'return new \\Cosmira\\Connect\\Protocol\\Configuration(...array_replace(get_object_vars($base), '.var_export($settings, true).'));');
         $this->startServer($path, ($settings['implicitTls'] ?? false) ? 'tls' : 'tcp');
     }
 
@@ -173,9 +173,9 @@ class SmtpTlsIntegrationTest extends TestCase
     {
         $this->restartServer([
             'maxConnections'      => 5,
-            'maxConnectionsPerIp' => 1,
+            'maxPerIp'            => 1,
             'idleTimeout'         => $reason === 'idle' ? 1 : 30,
-            'connectionTimeout'   => $reason === 'deadline' ? 1 : 30,
+            'sessionTimeout'      => $reason === 'deadline' ? 1 : 30,
             'maxMessageBytes'     => 4,
         ]);
         $client = $this->connect();
@@ -264,7 +264,7 @@ class SmtpTlsIntegrationTest extends TestCase
 
     public function test_trickled_data_cannot_extend_the_absolute_connection_deadline(): void
     {
-        $this->restartServer(['connectionTimeout' => 2, 'idleTimeout' => 1]);
+        $this->restartServer(['sessionTimeout' => 2, 'idleTimeout' => 1]);
         $client = $this->connect();
         $this->encrypt($client);
         $this->authenticate($client);
@@ -292,7 +292,7 @@ class SmtpTlsIntegrationTest extends TestCase
 
     public function test_absolute_deadline_during_tls_closes_without_a_plaintext_reply(): void
     {
-        $this->restartServer(['connectionTimeout' => 1, 'idleTimeout' => 30, 'tlsHandshakeTimeout' => 30]);
+        $this->restartServer(['sessionTimeout' => 1, 'idleTimeout' => 30, 'tlsTimeout' => 30]);
         $client = $this->connect();
         $this->command($client, 'EHLO client.example');
         $this->command($client, 'STARTTLS');
@@ -448,7 +448,7 @@ class SmtpTlsIntegrationTest extends TestCase
 
     public function test_a_silent_tls_peer_is_closed_after_the_handshake_deadline(): void
     {
-        $this->restartServer(['tlsHandshakeTimeout' => 1]);
+        $this->restartServer(['tlsTimeout' => 1]);
         $client = $this->connect();
         $this->command($client, 'EHLO client.example');
         $this->command($client, 'STARTTLS');
@@ -462,7 +462,7 @@ class SmtpTlsIntegrationTest extends TestCase
 
     public function test_idle_timeout_during_tls_aborts_without_a_plaintext_reply(): void
     {
-        $this->restartServer(['idleTimeout' => 1, 'tlsHandshakeTimeout' => 30]);
+        $this->restartServer(['idleTimeout' => 1, 'tlsTimeout' => 30]);
         $client = $this->connect();
         $this->command($client, 'EHLO client.example');
         $this->command($client, 'STARTTLS');

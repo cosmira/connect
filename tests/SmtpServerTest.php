@@ -2,10 +2,10 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\Connections\Session;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
+use Cosmira\Connect\Protocol\Session;
 use Cosmira\Connect\Server;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,11 +52,11 @@ class SmtpServerTest extends TestCase
         $this->assertSame([
             ['sender@example.com', ['recipient@example.com'], "Subject: A message\r\n\r\nQUIT\r\n"],
         ], $this->messages);
-        $this->assertNull($this->session->getSender());
-        $this->assertSame([], $this->session->getRecipients());
+        $this->assertNull($this->session->sender);
+        $this->assertSame([], $this->session->recipients);
         $this->assertSame('', $this->session->getMessage());
-        $this->assertFalse($this->session->isAwaitingData());
-        $this->assertSame('client.example', $this->session->getClientHostname());
+        $this->assertFalse($this->session->awaitingData);
+        $this->assertSame('client.example', $this->session->clientHostname);
     }
 
     public function test_multiple_transactions_and_a_null_reverse_path(): void
@@ -110,8 +110,8 @@ class SmtpServerTest extends TestCase
     {
         $this->server->handle('EHLO client.example');
         $this->assertStringStartsWith($code.' ', $this->server->handle($command));
-        $this->assertNull($this->session->getSender());
-        $this->assertSame([], $this->session->getRecipients());
+        $this->assertNull($this->session->sender);
+        $this->assertSame([], $this->session->recipients);
     }
 
     public static function invalidCommands(): array
@@ -138,14 +138,14 @@ class SmtpServerTest extends TestCase
         $this->server->handle('RCPT TO:<valid@example.com>');
         $this->server->handle('RCPT TO:<valid@example.com>');
         $this->server->handle('RCPT TO:<hidden@example.com>');
-        $this->assertSame(['valid@example.com', 'hidden@example.com'], $this->session->getRecipients());
+        $this->assertSame(['valid@example.com', 'hidden@example.com'], $this->session->recipients);
     }
 
     public function test_recipient_policy_can_reject_an_unknown_mailbox(): void
     {
         $seen = [];
         $server = new Server($this->session, new Configuration(fn () => null, function (string $email, Session $session) use (&$seen) {
-            $seen[] = $session->getSender();
+            $seen[] = $session->sender;
 
             return $email === 'known@example.com';
         }));
@@ -153,7 +153,7 @@ class SmtpServerTest extends TestCase
         $server->handle('MAIL FROM:<>');
         $this->assertStringStartsWith('550 ', $server->handle('RCPT TO:<unknown@example.com>'));
         $this->assertSame('250 2.1.5 Ok', $server->handle('RCPT TO:<known@example.com>'));
-        $this->assertSame(['known@example.com'], $this->session->getRecipients());
+        $this->assertSame(['known@example.com'], $this->session->recipients);
         $this->assertSame(['', ''], $seen);
     }
 
@@ -165,8 +165,8 @@ class SmtpServerTest extends TestCase
         $this->assertLogs('SMTP recipient callback failed.', function () use ($server) {
             $this->assertStringStartsWith('451 ', $server->handle('RCPT TO:<user@example.com>'));
         });
-        $this->assertSame([], $this->session->getRecipients());
-        $this->assertSame('', $this->session->getSender());
+        $this->assertSame([], $this->session->recipients);
+        $this->assertSame('', $this->session->sender);
     }
 
     public function test_storage_failure_never_returns_success_and_resets_the_transaction(): void
@@ -184,8 +184,8 @@ class SmtpServerTest extends TestCase
                 $server->handle('RCPT TO:<user@example.com>');
                 $server->handle('DATA');
                 $this->assertStringStartsWith($i === 0 ? '451 ' : '250 ', $server->handle('.'));
-                $this->assertNull($this->session->getSender());
-                $this->assertFalse($this->session->isAwaitingData());
+                $this->assertNull($this->session->sender);
+                $this->assertFalse($this->session->awaitingData);
             }
         });
         $this->assertSame(2, $attempts);
@@ -199,9 +199,9 @@ class SmtpServerTest extends TestCase
         $this->beginMessage();
         $this->assertSame('552 5.3.4 Message size limit exceeded; closing connection', $this->server->handle('abc'));
         $this->assertSame('', $this->server->handle('QUIT'));
-        $this->assertTrue($this->session->isClosed());
+        $this->assertTrue($this->session->closed);
         $this->assertSame('', $this->server->handle('.'));
-        $this->assertFalse($this->session->isAwaitingData());
+        $this->assertFalse($this->session->awaitingData);
         $this->assertSame('', $this->session->getMessage());
         $this->assertSame('', $this->server->handle('NOOP'));
     }
@@ -225,10 +225,10 @@ class SmtpServerTest extends TestCase
         $this->server->handle('MAIL FROM:<>');
         $this->server->handle('RCPT TO:<user@example.com>');
         $this->assertSame($expected, $this->server->handle($command));
-        $this->assertNull($this->session->getSender());
-        $this->assertSame([], $this->session->getRecipients());
-        $this->assertNotNull($this->session->getClientHostname());
-        $this->assertFalse($this->session->isClosed());
+        $this->assertNull($this->session->sender);
+        $this->assertSame([], $this->session->recipients);
+        $this->assertNotNull($this->session->clientHostname);
+        $this->assertFalse($this->session->closed);
     }
 
     public static function transactionResets(): array
@@ -263,7 +263,7 @@ class SmtpServerTest extends TestCase
         }
         $this->assertSame('250 2.1.5 Ok', $this->server->handle('RCPT TO:<user0@example.com>'));
         $this->assertStringStartsWith('452 ', $this->server->handle('RCPT TO:<overflow@example.com>'));
-        $this->assertCount(100, $this->session->getRecipients());
+        $this->assertCount(100, $this->session->recipients);
     }
 
     public function test_the_application_can_retain_an_immutable_snapshot_after_reset(): void
@@ -322,9 +322,9 @@ class SmtpServerTest extends TestCase
         $this->server->handle('RCPT TO:<user@example.com>');
         foreach (['RSET extra', 'QUIT extra'] as $command) {
             $this->assertStringStartsWith('501 ', $this->server->handle($command));
-            $this->assertSame('', $this->session->getSender());
-            $this->assertSame(['user@example.com'], $this->session->getRecipients());
-            $this->assertFalse($this->session->isClosed());
+            $this->assertSame('', $this->session->sender);
+            $this->assertSame(['user@example.com'], $this->session->recipients);
+            $this->assertFalse($this->session->closed);
         }
     }
 

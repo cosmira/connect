@@ -2,10 +2,10 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\AuthLimiter;
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\AuthLimiter;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\LocalSession;
 use Cosmira\Connect\Server;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -69,8 +69,40 @@ class SmtpSecurityTest extends TestCase
         }
 
         $this->assertSame(2, $calls, 'Throttled attempts must not reach the credential provider.');
-        $this->assertTrue($session->isClosed());
-        $this->assertNull($session->getAuthenticatedIdentity());
+        $this->assertTrue($session->closed);
+        $this->assertNull($session->authIdentity);
+    }
+
+    public function test_username_budget_is_shared_across_peer_addresses(): void
+    {
+        $calls = 0;
+        $config = new Configuration(fn () => null, authenticate: function () use (&$calls): bool {
+            $calls++;
+
+            return false;
+        });
+        $limiter = new AuthLimiter(2, 60);
+
+        foreach (['192.0.2.1', '192.0.2.2', '192.0.2.3'] as $index => $peer) {
+            $session = new class($peer) extends TlsSession
+            {
+                public function __construct(private string $peer) {}
+
+                public function getPeerAddress(): ?string
+                {
+                    return $this->peer;
+                }
+            };
+            $server = new Server($session, $config, $limiter);
+            $server->handle('EHLO before.example');
+            $server->handle('STARTTLS');
+            $session->completeHandshake();
+            $server->handle('EHLO after.example');
+            $expected = $index < 2 ? '535 ' : '454 ';
+            $this->assertStringStartsWith($expected, $server->handle($this->plain()));
+        }
+
+        $this->assertSame(2, $calls, 'The third peer must be throttled for the username.');
     }
 
     public function test_starttls_resets_all_pre_tls_state_and_requires_a_new_ehlo(): void
@@ -80,8 +112,8 @@ class SmtpSecurityTest extends TestCase
         $this->server->handle('STARTTLS');
         $this->assertSame('', $this->server->handle('NOOP'));
         $this->session->completeHandshake();
-        $this->assertNull($this->session->getClientHostname());
-        $this->assertNull($this->session->getAuthenticatedIdentity());
+        $this->assertNull($this->session->clientHostname);
+        $this->assertNull($this->session->authIdentity);
         $this->assertStringStartsWith('503 ', $this->server->handle('MAIL FROM:<>'));
         $this->assertStringStartsWith('503 ', $this->server->handle($this->plain()));
         $this->assertSame(self::EHLO_TLS, $this->server->handle('EHLO after.example'));
@@ -95,8 +127,8 @@ class SmtpSecurityTest extends TestCase
         $this->server->receive($this->plain()."\r\n");
         $this->assertCount(2, $this->session->responses);
         $this->session->completeHandshake();
-        $this->assertNull($this->session->getSender());
-        $this->assertNull($this->session->getClientHostname());
+        $this->assertNull($this->session->sender);
+        $this->assertNull($this->session->clientHostname);
         $this->server->receive("NOOP\r\n");
         $this->assertSame('250 2.0.0 OK', $this->session->responses[2]);
         $this->assertSame([], $this->credentials);
@@ -148,7 +180,7 @@ class SmtpSecurityTest extends TestCase
         };
         $server = new Server($session, new Configuration(fn () => null));
         $server->receive("EHLO client.example\r\nSTARTTLS\r\nNOOP\r\n");
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
         $this->assertCount(2, $session->responses);
         $this->assertStringStartsWith('220 ', $session->responses[1]);
     }
@@ -165,7 +197,7 @@ class SmtpSecurityTest extends TestCase
         $server = new Server($session, new Configuration(fn () => null));
         $server->handle('EHLO client.example');
         $server->handle('STARTTLS');
-        $this->assertTrue($session->isClosed());
+        $this->assertTrue($session->closed);
     }
 
     public function test_auth_is_never_advertised_or_verified_in_plaintext(): void
@@ -173,7 +205,7 @@ class SmtpSecurityTest extends TestCase
         $this->server->handle('EHLO client.example');
         $this->assertStringStartsWith('530 ', $this->server->handle($this->plain()));
         $this->assertSame([], $this->credentials);
-        $this->assertNull($this->session->getAuthenticatedIdentity());
+        $this->assertNull($this->session->authIdentity);
     }
 
     public function test_plain_initial_response_authenticates_and_survives_transaction_resets(): void
@@ -181,16 +213,16 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->assertStringStartsWith('235 ', $this->server->handle($this->plain()));
         $this->assertSame([['user@example.com', 'secret']], $this->credentials);
-        $this->assertSame('user@example.com', $this->session->getAuthenticatedIdentity());
+        $this->assertSame('user@example.com', $this->session->authIdentity);
         $this->assertStringStartsWith('503 ', $this->server->handle($this->plain()));
         $this->server->handle('RSET');
         $this->server->handle('EHLO again.example');
-        $this->assertSame('user@example.com', $this->session->getAuthenticatedIdentity());
+        $this->assertSame('user@example.com', $this->session->authIdentity);
         $this->server->requireAuthentication();
         $this->server->receive("MAIL FROM:<>\r\nRCPT TO:<hidden@example.com>\r\nDATA\r\nSubject: test\r\n\r\nbody\r\n.\r\n");
         $this->assertCount(1, $this->messages);
-        $this->assertSame('user@example.com', $this->messages[0]->authenticatedIdentity);
-        $this->assertSame('user@example.com', $this->session->getAuthenticatedIdentity());
+        $this->assertSame('user@example.com', $this->messages[0]->authIdentity);
+        $this->assertSame('user@example.com', $this->session->authIdentity);
     }
 
     public function test_plain_challenge_response_authenticates(): void
@@ -225,7 +257,7 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->assertStringStartsWith($code.' ', $this->server->handle('AUTH PLAIN '.$response));
         $this->assertSame([], $this->credentials);
-        $this->assertNull($this->session->getAuthenticatedIdentity());
+        $this->assertNull($this->session->authIdentity);
         $this->assertSame('250 2.0.0 OK', $this->server->handle('NOOP'));
     }
 
@@ -254,10 +286,10 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->assertStringStartsWith('535 ', $this->server->handle('AUTH PLAIN '.base64_encode("\0user@example.com\0wrong")));
-            $this->assertSame($attempt === 4, $this->session->isClosed());
+            $this->assertSame($attempt === 4, $this->session->closed);
         }
         $this->server->receive("MAIL FROM:<>\r\n");
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
         $this->assertCount(5, $this->credentials);
     }
 
@@ -285,7 +317,7 @@ class SmtpSecurityTest extends TestCase
         $this->server->requireAuthentication();
         $this->server->handle('EHLO client.example');
         $this->assertStringStartsWith('530 ', $this->server->handle('MAIL FROM:<>'));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
         $this->assertSame([], $this->messages);
     }
 
@@ -306,7 +338,7 @@ class SmtpSecurityTest extends TestCase
         $this->assertLogs('SMTP authentication callback failed.', function () use ($server) {
             $this->assertSame('454 4.7.0 Authentication temporarily unavailable', $server->handle($this->plain()));
         });
-        $this->assertNull($this->session->getAuthenticatedIdentity());
+        $this->assertNull($this->session->authIdentity);
     }
 
     public function test_truthy_callback_results_cannot_authenticate_a_user(): void
@@ -317,7 +349,7 @@ class SmtpSecurityTest extends TestCase
         $this->session->completeHandshake();
         $server->handle('EHLO client.example');
         $this->assertStringStartsWith('535 ', $server->handle($this->plain()));
-        $this->assertNull($this->session->getAuthenticatedIdentity());
+        $this->assertNull($this->session->authIdentity);
     }
 
     public function test_shared_configuration_does_not_share_authentication_state(): void
@@ -335,7 +367,7 @@ class SmtpSecurityTest extends TestCase
         $this->assertStringStartsWith('235 ', $servers[0]->handle($this->plain()));
         $servers[1]->requireAuthentication();
         $this->assertStringStartsWith('530 ', $servers[1]->handle('MAIL FROM:<>'));
-        $this->assertNull($second->getAuthenticatedIdentity());
+        $this->assertNull($second->authIdentity);
         $this->assertStringStartsWith('235 ', $servers[1]->handle($this->plain()));
     }
 
@@ -344,10 +376,11 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->server->handle($this->plain());
         $other = new TlsSession;
-        $server = (new Server($other, new Configuration(fn () => null, authenticate: fn () => true)))->requireAuthentication();
+        $server = new Server($other, new Configuration(fn () => null, authenticate: fn () => true));
+        $server->requireAuthentication();
         $server->handle('EHLO other.example');
         $this->assertStringStartsWith('530 ', $server->handle('MAIL FROM:<>'));
-        $this->assertNull($other->getAuthenticatedIdentity());
+        $this->assertNull($other->authIdentity);
     }
 
     public function test_a_command_during_an_auth_challenge_does_not_execute(): void
@@ -355,7 +388,7 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->server->handle('AUTH LOGIN');
         $this->assertStringStartsWith('501 ', $this->server->handle('MAIL FROM:<>'));
-        $this->assertNull($this->session->getSender());
+        $this->assertNull($this->session->sender);
         $this->assertSame([], $this->credentials);
     }
 
@@ -373,7 +406,7 @@ class SmtpSecurityTest extends TestCase
         $this->encrypt();
         $this->server->handle('AUTH PLAIN');
         $this->server->receive(str_repeat('A', 12287));
-        $this->assertTrue($this->session->isClosed());
+        $this->assertTrue($this->session->closed);
         $this->assertSame([], $this->credentials);
     }
 
@@ -395,7 +428,7 @@ class SmtpSecurityTest extends TestCase
             $server->receive(substr($wire, 0, $split));
             $server->receive(substr($wire, $split));
             $this->assertSame([['user@example.com', 'secret']], $credentials, "Split $split");
-            $this->assertSame('user@example.com', $session->getAuthenticatedIdentity());
+            $this->assertSame('user@example.com', $session->authIdentity);
             $this->assertSame(['334 VXNlcm5hbWU6', '334 UGFzc3dvcmQ6', '235 2.7.0 Authentication successful'], array_slice($session->responses, 3));
         }
     }
@@ -416,6 +449,6 @@ class SmtpSecurityTest extends TestCase
         $password = str_repeat('p', 255);
         $server->receive('AUTH PLAIN '.base64_encode("$username\0$username\0$password")."\r\n");
         $this->assertSame([$username, $password], $seen);
-        $this->assertSame($username, $this->session->getAuthenticatedIdentity());
+        $this->assertSame($username, $this->session->authIdentity);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\ProxyProtocol;
+use Cosmira\Connect\Protocol\ProxyProtocol;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

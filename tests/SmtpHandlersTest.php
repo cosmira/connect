@@ -2,14 +2,14 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Actions\Data;
-use Cosmira\Connect\Actions\Helo;
-use Cosmira\Connect\Actions\Mail;
-use Cosmira\Connect\Actions\Message;
-use Cosmira\Connect\Actions\Rcpt;
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\LocalSession;
-use Cosmira\Connect\Status;
+use Cosmira\Connect\Commands\Data;
+use Cosmira\Connect\Commands\Helo;
+use Cosmira\Connect\Commands\Mail;
+use Cosmira\Connect\Commands\Rcpt;
+use Cosmira\Connect\Message;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\LocalSession;
+use Cosmira\Connect\Protocol\Status;
 use PHPUnit\Framework\TestCase;
 
 class SmtpHandlersTest extends TestCase

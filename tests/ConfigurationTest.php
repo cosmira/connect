@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
 use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,9 +21,9 @@ class ConfigurationTest extends TestCase
     public static function invalidLimits(): array
     {
         $cases = [];
-        foreach (['maxMessageBytes', 'maxConnections', 'maxRecipients', 'bufferMemoryBytes',
-            'maxPendingBytes', 'idleTimeout', 'tlsHandshakeTimeout', 'closeTimeout',
-            'connectionTimeout', 'maxAuthAttempts', 'authWindow', 'maxConnectionsPerIp'] as $name) {
+        foreach (['maxMessageBytes', 'maxConnections', 'maxRecipients', 'bufferBytes',
+            'maxPendingBytes', 'idleTimeout', 'tlsTimeout', 'closeTimeout',
+            'sessionTimeout', 'maxAuthAttempts', 'authWindow', 'maxPerIp'] as $name) {
             $cases[] = [$name, 0];
             $cases[] = [$name, -1];
         }

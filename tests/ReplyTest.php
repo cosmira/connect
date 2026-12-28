@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Tests;
 
-use Cosmira\Connect\Status;
+use Cosmira\Connect\Protocol\Status;
 use PHPUnit\Framework\TestCase;
 
 class ReplyTest extends TestCase
