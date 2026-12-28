@@ -1,0 +1,40 @@
+name: Interop
+
+on:
+  push:
+    paths:
+      - '.github/workflows/interop.yml'
+      - 'composer.json'
+      - 'phpunit.xml'
+      - 'src/**'
+      - 'tests/**'
+  pull_request:
+    paths:
+      - '.github/workflows/interop.yml'
+      - 'composer.json'
+      - 'phpunit.xml'
+      - 'src/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, openssl, xml, xmlwriter, pcntl, posix
+          coverage: none
+          tools: composer:v2
+      - name: Install interop tools
+        run: |
+          sudo apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y postfix swaks
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Run interoperability tests
+        run: vendor/bin/phpunit --no-coverage tests/InteropTest.php
