@@ -81,14 +81,14 @@ class ServerConfigTest(unittest.TestCase):
             self.assertEqual(config['directory'], str(pathlib.Path(temporary).resolve()))
             self.assertEqual(config['address'], '127.0.0.1')
             self.assertEqual(config['port'], 0)
-            self.assertGreaterEqual(config['maxConnectionsPerIp'], config['maxConnections'])
+            self.assertGreaterEqual(config['maxPerIp'], config['maxConnections'])
             self.assertIsNone(config['tls'])
             self.assertIsNone(config['authenticate'])
-            config = h.build_server_config(pathlib.Path(temporary), 1234, maxConnections=20, maxConnectionsPerIp=5)
+            config = h.build_server_config(pathlib.Path(temporary), 1234, maxConnections=20, maxPerIp=5)
             self.assertEqual(config['maxConnections'], 20)
-            self.assertEqual(config['maxConnectionsPerIp'], 20)
-            config = h.build_server_config(pathlib.Path(temporary), 1234, maxConnections=20, maxConnectionsPerIp=25)
-            self.assertEqual(config['maxConnectionsPerIp'], 25)
+            self.assertEqual(config['maxPerIp'], 20)
+            config = h.build_server_config(pathlib.Path(temporary), 1234, maxConnections=20, maxPerIp=25)
+            self.assertEqual(config['maxPerIp'], 25)
 
     def test_auth_without_tls_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:

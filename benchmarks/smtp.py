@@ -213,7 +213,7 @@ def run_case(output, source, fixture, clients, messages, storage, label, waves=1
             assert stream.readline().startswith(b'220 ')
             start = time.monotonic()
             probe.sendall(b'NOOP\r\n')
-            assert stream.readline() == b'250 OK\r\n'
+            assert stream.readline().startswith(b'250 ')
             result['recovery_noop_ms'] = 1000 * (time.monotonic() - start)
             probe.sendall(b'QUIT\r\n')
             assert stream.readline().startswith(b'221 ')
@@ -290,7 +290,7 @@ def main():
                 'sample_interval_seconds': .05, 'baseline_seconds': 1, 'recovery_seconds': 5,
                 'cpu_convention': '100 percent = one logical core', 'php_memory_limit': '512M',
                 'php_flags': ['pcov.enabled=0', 'opcache.enable_cli=1'],
-                'max_connections': 4096, 'max_connections_per_ip': 4096,
+                'max_connections': 4096, 'max_per_ip': 4096,
                 'source_sha256': {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                   for path in sorted((ROOT/'src').rglob('*.php'))},
                 'php': json.loads(subprocess.check_output(['php', '-d', 'pcov.enabled=0', '-d', 'opcache.enable_cli=1',

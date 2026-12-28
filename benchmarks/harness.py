@@ -86,9 +86,9 @@ def build_server_config(directory, port, **overrides):
         'authenticate': None,
         'maxMessageBytes': 10_485_760,
         'maxConnections': 4096,
-        'maxConnectionsPerIp': 4096,
+        'maxPerIp': 4096,
         'idleTimeout': 120,
-        'connectionTimeout': 600,
+        'sessionTimeout': 600,
         'maxAuthAttempts': 1_000_000,
         'authWindow': 60,
         'expectedSender': SENDER,
@@ -100,8 +100,8 @@ def build_server_config(directory, port, **overrides):
     config.update(overrides)
     if config['authenticate'] is not None and config['tls'] is None:
         raise ValueError('Authentication requires TLS.')
-    if config['maxConnectionsPerIp'] < config['maxConnections']:
-        config['maxConnectionsPerIp'] = config['maxConnections']
+    if config['maxPerIp'] < config['maxConnections']:
+        config['maxPerIp'] = config['maxConnections']
     return config
 
 

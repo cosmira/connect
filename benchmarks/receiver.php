@@ -1,8 +1,8 @@
 <?php
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
 use React\EventLoop\Loop;
 
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -17,9 +17,9 @@ fputcsv($telemetry, ['time', 'accepted', 'bytes', 'active', 'peak_connections', 
 $listener = new Listener(new Configuration(
     port: 0,
     maxConnections: 4096,
-    maxConnectionsPerIp: 4096,
+    maxPerIp: 4096,
     idleTimeout: 120,
-    connectionTimeout: 600,
+    sessionTimeout: 600,
     acceptRecipient: fn (string $email): bool => $email === 'recipient@example.test',
     onMessage: function (IncomingMessage $message) use ($directory, $storage, &$accepted, &$bytes, &$peakConnections, &$socket): void {
         if ($message->sender !== 'sender@example.test' || $message->recipients !== ['recipient@example.test']) {

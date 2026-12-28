@@ -447,7 +447,7 @@ def run_mime(directory, quick, clients=None, messages=None, size_mib=None):
         maxMessageBytes=h.max_message_bytes(fixture.size),
         maxConnections=max(1024, clients * 2),
         idleTimeout=180,
-        connectionTimeout=900,
+        sessionTimeout=900,
     )
     server = h.ServerProcess(directory, config)
     errors, workload = [], None
@@ -549,7 +549,7 @@ def run_soak(directory, quick, duration=None, clients=None):
         'maxMessageBytes': h.max_message_bytes(fixture.size),
         'maxConnections': max(1024, clients * 4),
         'idleTimeout': 120,
-        'connectionTimeout': 900,
+        'sessionTimeout': 900,
         'maxAuthAttempts': 1_000_000,
     }
     open_server = h.ServerProcess(open_dir, h.build_server_config(open_dir, **common))
@@ -684,7 +684,7 @@ def run_server_scaling(stage_root, fixture, instances, clients_per_server, messa
                     maxMessageBytes=h.max_message_bytes(fixture.size),
                     maxConnections=max(1024, count * clients_per_server * 2),
                     idleTimeout=120,
-                    connectionTimeout=600,
+                    sessionTimeout=600,
                 )
                 server = h.ServerProcess(srv_dir, config)
                 server.start()
@@ -794,7 +794,7 @@ def run_client_scaling(stage_root, fixture, processes_list, clients_per_process,
             maxMessageBytes=h.max_message_bytes(fixture.size),
             maxConnections=max(1024, count * clients_per_process * 2),
             idleTimeout=120,
-            connectionTimeout=600,
+            sessionTimeout=600,
         )
         server = h.ServerProcess(srv_dir, config)
         workers, stage_errors, results, sync_start = [], [], [], None

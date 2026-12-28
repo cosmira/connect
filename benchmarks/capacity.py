@@ -13,6 +13,17 @@ import time
 from smtp import ROOT, Monitor
 
 
+async def read_reply(reader, timeout=2):
+    lines = []
+    while True:
+        line = await asyncio.wait_for(reader.readline(), timeout)
+        if not line:
+            raise RuntimeError('Connection closed while reading reply')
+        lines.append(line)
+        if len(line) < 5 or line[3:4] != b'-':
+            return lines
+
+
 async def exercise(server, host, port, directory, mode, targets):
     clients = []
     attempts = []
@@ -40,8 +51,8 @@ async def exercise(server, host, port, directory, mode, targets):
                                               (b'RCPT TO:<recipient@example.test>', b'250 '), (b'DATA', b'354 ')]:
                         writer.write(command+b'\r\n')
                         await writer.drain()
-                        reply = await asyncio.wait_for(reader.readline(), 2)
-                        if not reply.startswith(expected):
+                        reply = await read_reply(reader)
+                        if not reply[-1].startswith(expected):
                             raise RuntimeError(repr(reply))
                     writer.write((b'x'*900+b'\r\n')*110)
                     await writer.drain()
@@ -74,7 +85,7 @@ async def exercise(server, host, port, directory, mode, targets):
                     started = time.monotonic()
                     writer.write(b'NOOP\r\n')
                     await writer.drain()
-                    responsive = await asyncio.wait_for(reader.readline(), 2) == b'250 OK\r\n'
+                    responsive = (await read_reply(reader))[-1].startswith(b'250 ')
                     noop_ms = 1000 * (time.monotonic()-started)
                 except Exception as error:
                     error_list.append(str(error) or type(error).__name__)
@@ -87,7 +98,7 @@ async def exercise(server, host, port, directory, mode, targets):
                     try:
                         writer.write(b'NOOP\r\n')
                         await asyncio.wait_for(writer.drain(), 2)
-                        return await asyncio.wait_for(reader.readline(), 2) == b'250 OK\r\n'
+                        return (await read_reply(reader))[-1].startswith(b'250 ')
                     except (ConnectionError, TimeoutError, asyncio.TimeoutError):
                         return False
                 healthy = sum(await asyncio.gather(*(ping(client) for client in clients)))

@@ -1,9 +1,9 @@
 <?php
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Connections\Tls;
 use Cosmira\Connect\Listener;
-use Cosmira\Connect\Tls;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
 use React\EventLoop\Loop;
 
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -56,22 +56,22 @@ $finalize = function () use ($directory, $telemetry, $writeTelemetry, &$finished
     $writeTelemetry();
     fclose($telemetry);
     $summary = [
-        'accepted' => $accepted,
-        'bytes' => $bytes,
-        'mismatches' => $mismatches(),
-        'trace_mismatches' => $traceMismatches,
-        'checksum_mismatches' => $checksumMismatches,
-        'protocol_mismatches' => $protocolMismatches,
-        'identity_mismatches' => $identityMismatches,
-        'protocols' => $protocols === [] ? (object) [] : $protocols,
+        'accepted'               => $accepted,
+        'bytes'                  => $bytes,
+        'mismatches'             => $mismatches(),
+        'trace_mismatches'       => $traceMismatches,
+        'checksum_mismatches'    => $checksumMismatches,
+        'protocol_mismatches'    => $protocolMismatches,
+        'identity_mismatches'    => $identityMismatches,
+        'protocols'              => $protocols === [] ? (object) [] : $protocols,
         'authenticated_messages' => $authenticatedMessages,
-        'auth_calls' => $authCalls,
-        'auth_successes' => $authSuccesses,
-        'auth_failures' => $authFailures,
-        'peak_connections' => $peakConnections,
-        'heap_used' => memory_get_usage(),
-        'heap_allocated' => memory_get_usage(true),
-        'heap_peak' => memory_get_peak_usage(true),
+        'auth_calls'             => $authCalls,
+        'auth_successes'         => $authSuccesses,
+        'auth_failures'          => $authFailures,
+        'peak_connections'       => $peakConnections,
+        'heap_used'              => memory_get_usage(),
+        'heap_allocated'         => memory_get_usage(true),
+        'heap_peak'              => memory_get_peak_usage(true),
     ];
     file_put_contents($directory.'/summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 };
@@ -96,6 +96,7 @@ if ($config['authenticate'] !== null) {
         } else {
             $authFailures++;
         }
+
         return $ok;
     };
 }
@@ -126,10 +127,10 @@ $onMessage = function (IncomingMessage $message) use (&$accepted, &$bytes, &$pea
             $protocolMismatches++;
         }
     }
-    if ($message->authenticatedIdentity !== null) {
+    if ($message->authIdentity !== null) {
         $authenticatedMessages++;
     }
-    if ($config['expectedIdentity'] !== null && $message->authenticatedIdentity !== $config['expectedIdentity']) {
+    if ($config['expectedIdentity'] !== null && $message->authIdentity !== $config['expectedIdentity']) {
         $identityMismatches++;
     }
     if ($config['expectedSha256'] !== null && hash('sha256', $body) !== $config['expectedSha256']) {
@@ -153,10 +154,10 @@ $listener = new Listener(new Configuration(
     port: (int) $config['port'],
     maxConnections: (int) $config['maxConnections'],
     idleTimeout: (int) $config['idleTimeout'],
-    connectionTimeout: (int) $config['connectionTimeout'],
+    sessionTimeout: (int) $config['sessionTimeout'],
     maxAuthAttempts: (int) $config['maxAuthAttempts'],
     authWindow: (int) $config['authWindow'],
-    maxConnectionsPerIp: (int) $config['maxConnectionsPerIp'],
+    maxPerIp: (int) $config['maxPerIp'],
 ));
 
 $socket = $listener->listen();
