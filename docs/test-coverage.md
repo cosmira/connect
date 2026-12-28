@@ -28,6 +28,16 @@ vendor/bin/soda --no-ansi
 vendor/bin/phpunit --no-coverage
 ```
 
+The Laravel adapter has a separate suite in `packages/laravel`:
+
+```shell
+cd packages/laravel
+composer update --prefer-dist --no-interaction
+composer test
+composer lint
+vendor/bin/soda --no-ansi
+```
+
 For checks without local TCP connections:
 
 ```shell
@@ -45,15 +55,15 @@ php -d pcov.enabled=1 vendor/bin/phpunit --coverage-clover coverage/clover.xml
 
 `phpunit.xml` configures PCOV/Xdebug coverage for `src/`, with Clover output at `coverage/clover.xml` and text output to stdout. Coverage artifacts are ignored by git (`/coverage`). In CI the `coverage` job in `.github/workflows/phpunit.yml` runs the suite on PHP 8.4 with PCOV, prints the text report, and uploads `coverage/clover.xml`; the matrix jobs use `--no-coverage` so they do not require a coverage driver.
 
-Measured locally on 2026-12-28 with PHP 8.5.11, PCOV 1.0.12, full suite including integration tests (409 tests, 9209 assertions):
+Measured locally on 2026-12-28 with PHP 8.5.11, PCOV 1.0.12, full suite including integration tests (410 tests, 9213 assertions):
 
 | Metric | Coverage |
 | --- | --- |
-| Lines | 94.08% (1367/1453) |
-| Methods | 83.41% (186/223) |
+| Lines | 94.10% (1371/1457) |
+| Methods | 83.56% (188/225) |
 | Classes | 56.25% (18/32) |
 
-The lower method and class percentages come from long-lived listener and socket integration paths that depend on live ReactPHP connections, handshakes, and OS signals: `Listener` (82.39% lines), `Connections\StartTlsAdapter` (78.57%), and `Connections\Tls` (93.02%). Those paths are exercised end-to-end in `SmtpTlsIntegrationTest`, `ListenerTest`, and `InteropTest`, but not every branch is executed in the single PHPUnit process that PCOV instruments. Protocol commands and parsers are near or at 100% line coverage (`Server` 98.31%, `Mail` 100%, `EnvelopePath` 94.20%, `ProxyProtocol` 95.49%).
+The lower method and class percentages come from long-lived listener and socket integration paths that depend on live ReactPHP connections, handshakes, and OS signals: `Listener` (82.39% lines), `Connections\StartTlsAdapter` (78.57%), and `Connections\Tls` (93.02%). Those paths are exercised end-to-end in `SmtpTlsIntegrationTest`, `ListenerTest`, and `InteropTest`, but not every branch is executed in the single PHPUnit process that PCOV instruments. Protocol commands and parsers are near or at 100% line coverage (`Server` 98.32%, `Mail` 100%, `EnvelopePath` 94.20%, `ProxyProtocol` 95.49%).
 
 Coverage numbers are from this repository state only; no external baseline is implied. Update this table with a fresh local or CI measurement when behavior changes.
 
@@ -88,6 +98,7 @@ The suite skips an individual test (or the whole class for missing OpenSSL/proc_
 | `code-style.yml` | `pint --test` gate on push and pull request |
 | `soda.yml` | Soda quality gate (`vendor/bin/soda --no-ansi`) on PHP 8.2–8.5 matrix |
 | `interop.yml` | Postfix `smtp-source`, `swaks`, and Python `smtplib` integration tests |
+| `laravel.yml` | Laravel adapter on PHP 8.2–8.5: PHPUnit, Pint, and Soda (`vendor/bin/soda --no-ansi`) |
 
 ## Haraka comparison (historical and current status)
 

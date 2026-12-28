@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Laravel\Tests\Fixtures;
 
-use Cosmira\Connect\Connections\Session;
 use Cosmira\Connect\Laravel\Contracts\RecipientHandler;
+use Cosmira\Connect\Protocol\Session;
 
 class RecipientPolicyHandler implements RecipientHandler
 {

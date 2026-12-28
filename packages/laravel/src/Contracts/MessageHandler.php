@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Laravel\Contracts;
 
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Protocol\IncomingMessage;
 
 interface MessageHandler
 {

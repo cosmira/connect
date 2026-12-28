@@ -3,13 +3,13 @@
 namespace Cosmira\Connect\Laravel\Server;
 
 use Closure;
-use Cosmira\Connect\Configuration;
+use Cosmira\Connect\Connections\Tls;
 use Cosmira\Connect\Laravel\Contracts\AuthenticationHandler;
 use Cosmira\Connect\Laravel\Contracts\MessageHandler;
 use Cosmira\Connect\Laravel\Contracts\RecipientHandler;
 use Cosmira\Connect\Laravel\Handlers\LogMessageHandler;
 use Cosmira\Connect\Listener;
-use Cosmira\Connect\Tls;
+use Cosmira\Connect\Protocol\Configuration;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
@@ -34,20 +34,21 @@ class ConnectManager
             onMessage: $this->messageHandler($handlers, $level),
             acceptRecipient: $this->recipientHandler($handlers),
             authenticate: $this->authenticationHandler($handlers),
-            hostname: (string) $config['hostname'],
             tls: $this->tls($config['tls'] ?? []),
+            logger: $this->logger(),
+            hostname: (string) $config['hostname'],
             address: (string) $config['address'],
             port: (int) $config['port'],
             maxConnections: (int) $config['max_connections'],
-            maxConnectionsPerIp: (int) $config['max_connections_per_ip'],
+            maxPerIp: (int) $config['max_per_ip'],
             maxRecipients: (int) $config['max_recipients'],
             maxMessageBytes: (int) $config['max_message_bytes'],
-            bufferMemoryBytes: (int) $config['buffer_memory_bytes'],
+            bufferBytes: (int) $config['buffer_bytes'],
             maxPendingBytes: (int) $config['max_pending_bytes'],
             idleTimeout: (int) $config['idle_timeout'],
-            tlsHandshakeTimeout: (int) $config['tls_handshake_timeout'],
+            tlsTimeout: (int) $config['tls_timeout'],
             closeTimeout: (int) $config['close_timeout'],
-            connectionTimeout: (int) $config['connection_timeout'],
+            sessionTimeout: (int) $config['session_timeout'],
             maxAuthAttempts: (int) $config['max_auth_attempts'],
             authWindow: (int) $config['auth_window'],
         );

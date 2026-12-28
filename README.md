@@ -192,7 +192,18 @@ Set `trustedProxies` to the IP addresses or CIDR ranges of your load balancers t
 
 ## Laravel adapter
 
-An optional Laravel integration lives under `packages/laravel` as `cosmira/connect-laravel` with a publishable `config/connect.php`, a service provider, a PSR-3 logger bridge, and the `connect:serve` Artisan command. The root library has no Laravel dependency.
+The optional `packages/laravel` package is `cosmira/connect-laravel` for Laravel 11 and 12. It publishes `config/connect.php`, registers `Cosmira\Connect\Laravel\Server\ConnectManager` to build the core `Configuration` and `Listener`, resolves container-backed `MessageHandler`, `RecipientHandler`, and `AuthenticationHandler` contracts, passes Laravel's PSR-3 logger into core logging, and provides `php artisan connect:serve` with graceful shutdown. The root library has no Laravel dependency.
+
+Run the package checks from `packages/laravel`:
+
+```shell
+composer update --prefer-dist --no-interaction
+composer test
+composer lint
+vendor/bin/soda --no-ansi
+```
+
+See [the Laravel adapter guide](packages/laravel/README.md) for configuration, handler examples, and deployment.
 
 ## Development and quality gates
 
@@ -224,4 +235,11 @@ Protocol behavior is checked against [RFC 5321](https://www.rfc-editor.org/rfc/r
 
 ### Load testing
 
-See the [SMTP benchmark guide](benchmarks/README.md) for MIME attachment workloads, repeated runs, CPU/RSS time series, recovery waves, and probes that hold real concurrent connections. Requested client counts alone do not establish capacity.
+The scenario harness in `benchmarks/scenarios.py` covers `tls`, `auth`, `mime`, `soak`, and `multiprocess` workloads. Every run needs a fresh output directory outside the repository; `--quick` scales the workload down for smoke runs:
+
+```shell
+python3 -m unittest discover -s benchmarks -p 'test_*.py'
+python3 benchmarks/scenarios.py all --quick --output /tmp/connect-bench-all
+```
+
+The legacy `benchmarks/smtp.py` suites use Postfix `smtp-source` for `repeat`, `attachments`, `soak`, `explore`, and `profile` loads. See the [SMTP benchmark guide](benchmarks/README.md) for workload definitions, telemetry, recovery waves, and probes that hold real concurrent connections. Requested client counts alone do not establish capacity.

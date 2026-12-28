@@ -2,10 +2,10 @@
 
 namespace Cosmira\Connect\Laravel;
 
-use Cosmira\Connect\Configuration;
 use Cosmira\Connect\Laravel\Console\ServeCommand;
 use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Cosmira\Connect\Listener;
+use Cosmira\Connect\Protocol\Configuration;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 

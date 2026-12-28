@@ -2,15 +2,15 @@
 
 namespace Cosmira\Connect\Laravel\Tests;
 
-use Cosmira\Connect\Configuration;
-use Cosmira\Connect\Connections\Session;
-use Cosmira\Connect\IncomingMessage;
+use Cosmira\Connect\Connections\Tls;
 use Cosmira\Connect\Laravel\Server\ConnectManager;
 use Cosmira\Connect\Laravel\Tests\Fixtures\InvalidHandler;
 use Cosmira\Connect\Laravel\Tests\Fixtures\PasswordAuthenticationHandler;
 use Cosmira\Connect\Laravel\Tests\Fixtures\RecipientPolicyHandler;
 use Cosmira\Connect\Laravel\Tests\Fixtures\RecordingMessageHandler;
-use Cosmira\Connect\Tls;
+use Cosmira\Connect\Protocol\Configuration;
+use Cosmira\Connect\Protocol\IncomingMessage;
+use Cosmira\Connect\Protocol\Session;
 use InvalidArgumentException;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -24,13 +24,14 @@ class ConnectManagerTest extends TestCase
         config()->set('connect.address', '127.0.0.2');
         config()->set('connect.port', 2526);
         config()->set('connect.max_connections', 25);
-        config()->set('connect.max_connections_per_ip', 5);
+        config()->set('connect.max_per_ip', 5);
         config()->set('connect.max_recipients', 50);
         config()->set('connect.max_message_bytes', 1_000_000);
+        config()->set('connect.buffer_bytes', 32_768);
         config()->set('connect.idle_timeout', 120);
-        config()->set('connect.tls_handshake_timeout', 15);
+        config()->set('connect.tls_timeout', 15);
         config()->set('connect.close_timeout', 3);
-        config()->set('connect.connection_timeout', 300);
+        config()->set('connect.session_timeout', 300);
         config()->set('connect.max_auth_attempts', 4);
         config()->set('connect.auth_window', 30);
 
@@ -40,15 +41,17 @@ class ConnectManagerTest extends TestCase
         $this->assertSame('127.0.0.2', $configuration->address);
         $this->assertSame(2526, $configuration->port);
         $this->assertSame(25, $configuration->maxConnections);
-        $this->assertSame(5, $configuration->maxConnectionsPerIp);
+        $this->assertSame(5, $configuration->maxPerIp);
         $this->assertSame(50, $configuration->maxRecipients);
         $this->assertSame(1_000_000, $configuration->maxMessageBytes);
+        $this->assertSame(32_768, $configuration->bufferBytes);
         $this->assertSame(120, $configuration->idleTimeout);
-        $this->assertSame(15, $configuration->tlsHandshakeTimeout);
+        $this->assertSame(15, $configuration->tlsTimeout);
         $this->assertSame(3, $configuration->closeTimeout);
-        $this->assertSame(300, $configuration->connectionTimeout);
+        $this->assertSame(300, $configuration->sessionTimeout);
         $this->assertSame(4, $configuration->maxAuthAttempts);
         $this->assertSame(30, $configuration->authWindow);
+        $this->assertInstanceOf(LoggerInterface::class, $configuration->logger);
         $this->assertNull($configuration->tls);
         $this->assertNull($configuration->acceptRecipient);
         $this->assertNull($configuration->authenticate);
@@ -185,7 +188,7 @@ class ConnectManagerTest extends TestCase
             $key = openssl_pkey_new(['private_key_bits' => 2048]);
             openssl_pkey_export($key, $privateKey);
             $csr = openssl_csr_new(['commonName' => 'localhost'], $key);
-            $certificate = openssl_csr_sign($csr, null, $key, 1);
+            $certificate = openssl_csr_sign($csr, null, $key, 365);
             openssl_x509_export($certificate, $certificatePem);
 
             $certificatePath = $directory.'/certificate.pem';

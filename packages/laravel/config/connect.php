@@ -18,20 +18,20 @@ return [
     ],
 
     // Connection and message limits.
-    'max_connections'        => (int) env('CONNECT_MAX_CONNECTIONS', 100),
-    'max_connections_per_ip' => (int) env('CONNECT_MAX_CONNECTIONS_PER_IP', 10),
-    'max_recipients'         => (int) env('CONNECT_MAX_RECIPIENTS', 100),
-    'max_message_bytes'      => (int) env('CONNECT_MAX_MESSAGE_BYTES', 10_485_760),
-    'buffer_memory_bytes'    => (int) env('CONNECT_BUFFER_MEMORY_BYTES', 65_536),
-    'max_pending_bytes'      => (int) env('CONNECT_MAX_PENDING_BYTES', 65_536),
-    'max_auth_attempts'      => (int) env('CONNECT_MAX_AUTH_ATTEMPTS', 10),
-    'auth_window'            => (int) env('CONNECT_AUTH_WINDOW', 60),
+    'max_connections'    => (int) env('CONNECT_MAX_CONNECTIONS', 100),
+    'max_per_ip'         => (int) env('CONNECT_MAX_PER_IP', 10),
+    'max_recipients'     => (int) env('CONNECT_MAX_RECIPIENTS', 100),
+    'max_message_bytes'  => (int) env('CONNECT_MAX_MESSAGE_BYTES', 10_485_760),
+    'buffer_bytes'       => (int) env('CONNECT_BUFFER_BYTES', 65_536),
+    'max_pending_bytes'  => (int) env('CONNECT_MAX_PENDING_BYTES', 65_536),
+    'max_auth_attempts'  => (int) env('CONNECT_MAX_AUTH_ATTEMPTS', 10),
+    'auth_window'        => (int) env('CONNECT_AUTH_WINDOW', 60),
 
     // Timeouts in seconds.
-    'idle_timeout'          => (int) env('CONNECT_IDLE_TIMEOUT', 300),
-    'tls_handshake_timeout' => (int) env('CONNECT_TLS_HANDSHAKE_TIMEOUT', 30),
-    'close_timeout'         => (int) env('CONNECT_CLOSE_TIMEOUT', 5),
-    'connection_timeout'    => (int) env('CONNECT_CONNECTION_TIMEOUT', 600),
+    'idle_timeout'      => (int) env('CONNECT_IDLE_TIMEOUT', 300),
+    'tls_timeout'       => (int) env('CONNECT_TLS_TIMEOUT', 30),
+    'close_timeout'     => (int) env('CONNECT_CLOSE_TIMEOUT', 5),
+    'session_timeout'   => (int) env('CONNECT_SESSION_TIMEOUT', 600),
 
     // Handler class names or callables. Recipient and authentication handlers
     // may be null to disable recipient filtering or AUTH respectively.

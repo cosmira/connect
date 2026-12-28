@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Laravel\Tests\Fixtures;
 
-use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Laravel\Contracts\MessageHandler;
+use Cosmira\Connect\Protocol\IncomingMessage;
 
 class RecordingMessageHandler implements MessageHandler
 {

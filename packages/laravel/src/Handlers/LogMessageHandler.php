@@ -2,8 +2,8 @@
 
 namespace Cosmira\Connect\Laravel\Handlers;
 
-use Cosmira\Connect\IncomingMessage;
 use Cosmira\Connect\Laravel\Contracts\MessageHandler;
+use Cosmira\Connect\Protocol\IncomingMessage;
 use Psr\Log\LoggerInterface;
 
 class LogMessageHandler implements MessageHandler
@@ -20,7 +20,7 @@ class LogMessageHandler implements MessageHandler
             'recipients'             => $message->recipients,
             'size'                   => strlen($message->content),
             'client_hostname'        => $message->clientHostname,
-            'authenticated_identity' => $message->authenticatedIdentity,
+            'authenticated_identity' => $message->authIdentity,
             'peer_address'           => $message->peerAddress,
         ]);
     }

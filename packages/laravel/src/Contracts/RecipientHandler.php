@@ -2,7 +2,7 @@
 
 namespace Cosmira\Connect\Laravel\Contracts;
 
-use Cosmira\Connect\Connections\Session;
+use Cosmira\Connect\Protocol\Session;
 
 interface RecipientHandler
 {

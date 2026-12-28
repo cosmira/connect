@@ -38,12 +38,19 @@ Initial public release of the Connect SMTP receiver library.
   `ESMTPSA`, `UTF8SMTP`, `UTF8SMTPS`, or `UTF8SMTPSA`), `peerAddress`, and
   `receivedAt`.
 - Deterministic seeded fuzz/property tests, PCOV/Xdebug coverage reporting,
-  `composer audit`, Soda quality gates, and integration tests using Postfix
-  `smtp-source`, `swaks`, and Python `smtplib`.
-- Optional Laravel adapter package in `packages/laravel` with publishable
-  configuration, a PSR-3 logger bridge, and the `connect:serve` Artisan command.
-- Expanded benchmark scenarios for TLS, AUTH, MIME/multiline messages, and
-  soak/multi-process runs.
+  and integration tests using Postfix `smtp-source`, `swaks`, and Python
+  `smtplib`.
+- Cosmira Soda (`^3.0`) quality gates configured by `soda.php` and run as
+  `vendor/bin/soda --no-ansi` locally and in CI for both the root library and
+  the Laravel adapter.
+- Optional `cosmira/connect-laravel` package in `packages/laravel` with
+  publishable `config/connect.php`, `ConnectServiceProvider`, the
+  `Cosmira\Connect\Laravel\Server\ConnectManager` configuration bridge,
+  container-resolved message, recipient, and authentication handlers, a PSR-3
+  logger bridge, and the `connect:serve` Artisan command with graceful shutdown.
+- Scenario benchmark harness for `tls`, `auth`, `mime`, `soak`, and
+  `multiprocess` workloads in `benchmarks/scenarios.py`, with Python harness
+  tests.
 
 ### Changed
 
@@ -63,14 +70,18 @@ Initial public release of the Connect SMTP receiver library.
   and `sessionTimeout`.
 - `Configuration` accepts a PSR-3 logger, a custom `AuthLimiterInterface`,
   `trustedProxies`, `implicitTls`, and `onEvent` alongside existing settings.
-- CI runs Pint as a hard gate, tests PHP 8.2 through 8.5, runs `composer audit`,
-  Soda, coverage, and optional interoperability checks.
+- CI runs Pint as a hard gate, tests PHP 8.2 through 8.5, runs `composer
+  audit`, `vendor/bin/soda --no-ansi` for the root library and Laravel adapter,
+  coverage, benchmark harness tests, and optional interoperability checks.
 
 ### Fixed
 
 - Strict CRLF line endings, dot transparency, data-line and command-line
   limits, and pre-terminator buffering prevent raw DATA from injecting commands
   or changing an already accepted delivery.
+- DATA body lines sent in one write do not count toward the pipelined command
+  limit, so large messages are accepted; excessive pipelined commands are still
+  closed with `421 4.7.0`.
 - STARTTLS discards buffered plaintext, rejects pipelined commands after the
   upgrade command, and requires a fresh EHLO before AUTH or mail submission.
 - Callback and transport errors are logged without leaking credentials,
