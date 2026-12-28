@@ -1,0 +1,64 @@
+{
+    "name": "cosmira/connect-laravel",
+    "description": "Laravel integration for the Cosmira Connect SMTP server",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "smtp",
+        "server",
+        "email"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "cosmira/connect": "^1.0",
+        "illuminate/console": "^11.0 || ^12.0",
+        "illuminate/contracts": "^11.0 || ^12.0",
+        "illuminate/support": "^11.0 || ^12.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "cosmira/soda": "^3.0",
+        "laravel/pint": "^1.17",
+        "orchestra/testbench": "^9.0 || ^10.0",
+        "phpunit/phpunit": "^11.5"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../..",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "cosmira/connect": "1.0.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Cosmira\\Connect\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cosmira\\Connect\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Cosmira\\Connect\\Laravel\\ConnectServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "lint": "vendor/bin/pint --test"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
