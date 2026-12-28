@@ -357,4 +357,27 @@ class SmtpProtocolTest extends TestCase
         $this->assertSame('user@example.com', $message->authIdentity());
         $this->assertStringContainsString('with ESMTPSA;', $message->content);
     }
+
+    public function test_secure_smtp_utf8_session_reports_transport_security(): void
+    {
+        $session = new TlsSession;
+        $messages = [];
+        $server = new Server($session, new Configuration(function (IncomingMessage $message) use (&$messages) {
+            $messages[] = $message;
+        }));
+        $server->handle('EHLO before.example');
+        $server->handle('STARTTLS');
+        $session->completeHandshake();
+        $server->handle('EHLO after.example');
+        $server->handle('MAIL FROM:<sender@example.com> SMTPUTF8');
+        $server->handle('RCPT TO:<recipient@example.com>');
+        $server->handle('DATA');
+        $server->handle('body');
+        $this->assertSame('250 2.0.0 Message received', $server->handle('.'));
+
+        $message = $messages[0];
+        $this->assertSame('UTF8SMTPS', $message->protocol);
+        $this->assertTrue($message->isTls());
+        $this->assertStringContainsString('with UTF8SMTPS;', $message->content);
+    }
 }

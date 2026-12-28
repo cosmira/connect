@@ -35,7 +35,8 @@ Initial public release of the Connect SMTP receiver library.
   recipients, authentication, and timeouts.
 - `IncomingMessage` exposes `isTls()`, `authenticated()`, `authIdentity()`,
   normalized `clientHostname`, `protocol` (`SMTP`, `ESMTP`, `ESMTPS`,
-  `ESMTPSA`, `UTF8SMTP`, `UTF8SMTPS`), `peerAddress`, and `receivedAt`.
+  `ESMTPSA`, `UTF8SMTP`, `UTF8SMTPS`, or `UTF8SMTPSA`), `peerAddress`, and
+  `receivedAt`.
 - Deterministic seeded fuzz/property tests, PCOV/Xdebug coverage reporting,
   `composer audit`, Soda quality gates, and integration tests using Postfix
   `smtp-source`, `swaks`, and Python `smtplib`.
@@ -76,6 +77,9 @@ Initial public release of the Connect SMTP receiver library.
   exception messages, or stack traces that could contain AUTH input.
 - Authentication limits are shared across reconnects, abandoned challenges,
   and usernames.
+- `SMTPUTF8` sessions over TLS include the transport-security suffix in the
+  protocol tag (`UTF8SMTPS`/`UTF8SMTPSA`) used by `IncomingMessage` and the
+  `Received` trace.
 
 [Unreleased]: https://github.com/cosmira/connect/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/cosmira/connect/releases/tag/v1.0.0

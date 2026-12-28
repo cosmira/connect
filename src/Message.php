@@ -66,13 +66,15 @@ class Message
                 protocol: $protocol,
             ));
 
-            if ($this->config !== null) {
-                $context = $this->config->context($session, [
+            $config = $this->config;
+
+            if ($config !== null) {
+                $context = $config->context($session, [
                     'sender'     => $sender,
                     'recipients' => count($session->recipients),
                 ]);
-                $this->config->emit(Configuration::EVENT_MESSAGE, $context);
-                $this->config->log(LogLevel::INFO, 'SMTP message accepted.', $context);
+                $config->emit(Configuration::EVENT_MESSAGE, $context);
+                $config->log(LogLevel::INFO, 'SMTP message accepted.', $context);
             }
 
             return Status::SUCCESS->reply('Message received');
@@ -85,19 +87,21 @@ class Message
 
     private function reportFailure(Session $session, string $sender): void
     {
-        if ($this->config === null) {
+        $config = $this->config;
+
+        if ($config === null) {
             error_log('SMTP message processing failed.');
 
             return;
         }
 
-        $context = $this->config->context($session, [
+        $context = $config->context($session, [
             'sender'     => $sender,
             'recipients' => count($session->recipients),
             'reason'     => 'message processing failed',
         ]);
-        $this->config->emit(Configuration::EVENT_ERROR, $context);
-        $this->config->log(LogLevel::ERROR, 'SMTP message processing failed.', $context);
+        $config->emit(Configuration::EVENT_ERROR, $context);
+        $config->log(LogLevel::ERROR, 'SMTP message processing failed.', $context);
     }
 
     private function trace(

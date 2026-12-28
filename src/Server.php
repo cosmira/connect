@@ -362,11 +362,9 @@ class Server
             return 'SMTP';
         }
 
-        if ($this->session->smtpUtf8) {
-            return 'UTF8SMTP';
-        }
+        $base = $this->session->smtpUtf8 ? 'UTF8SMTP' : 'ESMTP';
 
-        return 'ESMTP'
+        return $base
             .($this->session->isSecure() ? 'S' : '')
             .($this->session->authIdentity !== null ? 'A' : '');
     }
