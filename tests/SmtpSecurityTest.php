@@ -3,6 +3,7 @@
 namespace Cosmira\Connect\Tests;
 
 use Cosmira\Connect\Protocol\AuthLimiter;
+use Cosmira\Connect\Protocol\AuthLimiterInterface;
 use Cosmira\Connect\Protocol\Configuration;
 use Cosmira\Connect\Protocol\IncomingMessage;
 use Cosmira\Connect\Protocol\LocalSession;
@@ -103,6 +104,30 @@ class SmtpSecurityTest extends TestCase
         }
 
         $this->assertSame(2, $calls, 'The third peer must be throttled for the username.');
+    }
+
+    public function test_custom_limiter_receives_peer_and_username_keys(): void
+    {
+        $limiter = new class implements AuthLimiterInterface
+        {
+            /** @var list<string> */
+            public array $keys = [];
+
+            public function attempt(string $key): bool
+            {
+                $this->keys[] = $key;
+
+                return true;
+            }
+        };
+        $config = new Configuration(fn () => null, authenticate: fn (): bool => true, limiter: $limiter);
+        $server = new Server($this->session, $config);
+        $server->handle('EHLO before.example');
+        $server->handle('STARTTLS');
+        $this->session->completeHandshake();
+        $server->handle('EHLO after.example');
+        $this->assertStringStartsWith('235 ', $server->handle($this->plain()));
+        $this->assertSame(['unknown', 'user:user@example.com'], $limiter->keys);
     }
 
     public function test_starttls_resets_all_pre_tls_state_and_requires_a_new_ehlo(): void

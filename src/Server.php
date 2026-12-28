@@ -49,7 +49,8 @@ class Server
         private Configuration $config,
         ?AuthLimiterInterface $authLimiter = null,
     ) {
-        $limiter = $authLimiter ?? new AuthLimiter($config->maxAuthAttempts, $config->authWindow);
+        $limiter = $authLimiter ?? $config->limiter
+            ?? new AuthLimiter($config->maxAuthAttempts, $config->authWindow);
         $this->auth = new Auth($limiter);
         $this->registry = Registry::create($this->auth, $config);
         $this->message = new Message($config->onMessage, $config->hostname, $config);

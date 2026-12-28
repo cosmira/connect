@@ -29,4 +29,23 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
-      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit --no-coverage
+
+  coverage:
+    runs-on: ubuntu-latest
+    name: Coverage
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, openssl, xml, xmlwriter, pcntl
+          coverage: pcov
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/phpunit --coverage-clover coverage/clover.xml --coverage-text
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-clover
+          path: coverage/clover.xml
