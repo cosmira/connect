@@ -37,7 +37,7 @@
         "cosmira/soda": "^3.0",
         "laravel/pint": "^1.17",
         "phpunit/phpunit": "^11.5",
-        "vimeo/psalm": "^6.0"
+        "vimeo/psalm": "^6.0 || ^7.0"
     },
     "autoload": {
         "psr-4": {
